@@ -6,35 +6,31 @@ BMS Player powered by SDL.
 
 ## Dependencies
 
-- SDL2
-- SDL2_image
-- SDL2_mixer
-- SDL2_ttf
-- libVLC
+- SDL3
+- SDL3_image
+- SDL3_mixer
+- SDL3_ttf
+- FFmpeg
 
 ## Commands
 
 ### Unix, \*nix
 
 ```sh
-git clone https://github.com/Rokr0k/raven-lune.git
+git clone https://gitlab.com/rokr0k/raven-lune
 cd raven-lune
-git submodule init
-git submodule update
-mkdir build
-cd build
-cmake ..
-make
-./raven-lune
+cmake -S . -B build
+cmake --build build
+./build/raven-lune
 ```
 
 ### Windows
 
-You can build Raven Lune with MSYS2 or other tools.
+You may need MSYS2 or some kind of package manager to access dependency libraries.
 
 # How to Play
 
-1. Copy `res` directory to the same location with the executable.
+1. Keep `res` directory to the same location with the executable.
 2. Edit `res/data/list.txt`, write directories where bms files are stored at each line.
    - Relative path works based on the executable location.
 3. Run executable.
