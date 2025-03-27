@@ -29,7 +29,7 @@ private:
     BMP(Video *video) : m_type(Type::VIDEO), m_video(video) {}
 
     BMP(BMP &&rhs) noexcept : m_type(rhs.m_type), m_image(rhs.m_image) {
-        rhs.m_image=nullptr;
+      rhs.m_image = nullptr;
     }
     BMP &operator=(BMP &&rhs) noexcept {
       std::swap(m_type, rhs.m_type);

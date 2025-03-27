@@ -17,14 +17,14 @@ public:
   void onkeyup(const SDL_KeyboardEvent &key) override;
 
 private:
-  Keys keys;
+  Keys m_keys;
 
-  int keyType;
-  int mode;
-  bool selected;
-  bool pressed[27];
-  SDL_FRect keyRects[27];
-  SDL_Color keyColors[27];
-  std::vector<std::pair<int, int>> ranges;
+  int m_key_type;
+  int m_mode;
+  bool m_selected;
+  bool m_pressed[27];
+  SDL_FRect m_key_rects[27];
+  SDL_Color m_key_colors[27];
+  std::vector<std::pair<int, int>> m_ranges;
 };
 } // namespace rl

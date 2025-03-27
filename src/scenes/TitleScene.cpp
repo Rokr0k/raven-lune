@@ -26,8 +26,9 @@ TitleScene::~TitleScene() {
 }
 
 void TitleScene::draw() {
-  SDL_RenderTexture(app().renderer(), m_title, NULL, &m_title_rect);
-  SDL_RenderTexture(app().renderer(), m_instruction, NULL, &m_instruction_rect);
+  SDL_RenderTexture(app().renderer(), m_title, nullptr, &m_title_rect);
+  SDL_RenderTexture(app().renderer(), m_instruction, nullptr,
+                    &m_instruction_rect);
 }
 
 void TitleScene::onkeydown(const SDL_KeyboardEvent &key) {

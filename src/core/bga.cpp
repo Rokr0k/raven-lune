@@ -8,11 +8,12 @@ BGA::BGA() {}
 BGA::~BGA() {}
 
 void BGA::load(SDL_Renderer *renderer, int key, const std::string &file) {
-  SDL_Surface *img = image::load_image(file);
-  if (img) {
-    SDL_SetSurfaceColorKey(img, true, SDL_MapSurfaceRGB(img, 0x00, 0x00, 0x00));
-    m_bmps[key] = SDL_CreateTextureFromSurface(renderer, img);
-    SDL_DestroySurface(img);
+  SDL_Surface *surface = image::load_image(file);
+  if (surface) {
+    SDL_SetSurfaceColorKey(surface, true,
+                           SDL_MapSurfaceRGB(surface, 0x00, 0x00, 0x00));
+    m_bmps[key] = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_DestroySurface(surface);
   } else {
     m_bmps[key] = new Video(renderer, file);
   }

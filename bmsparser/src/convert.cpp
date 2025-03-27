@@ -28,8 +28,8 @@ std::string bms::sjis_to_utf8(std::string_view input) {
     arrayOffset += (uint8_t)input[indexInput++];
     arrayOffset <<= 1;
 
-    uint16_t unicodeValue = (shiftJIS_convTable[arrayOffset] << 8) |
-                            shiftJIS_convTable[arrayOffset + 1];
+    uint16_t unicodeValue = (g_shiftjis_convert_table[arrayOffset] << 8) |
+                            g_shiftjis_convert_table[arrayOffset + 1];
 
     if (unicodeValue < 0x80) {
       output[indexOutput++] = unicodeValue;

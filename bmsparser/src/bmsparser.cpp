@@ -133,7 +133,7 @@ void Chart::parse_bms(const std::string &file) {
   std::stack<bool> skip;
   skip.push(false);
 
-  srand((unsigned int)time(NULL));
+  srand((unsigned int)time(nullptr));
 
   std::ifstream input(file);
   std::string line;

@@ -14,8 +14,7 @@ App::App() : m_window(nullptr), m_renderer(nullptr), m_scene(nullptr) {
                                    SDL_LOGICAL_PRESENTATION_LETTERBOX);
   SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
-  SDL_AudioSpec audioSpec = {SDL_AUDIO_F32, 2, 48000};
-  Mix_OpenAudio(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &audioSpec);
+  Mix_OpenAudio(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
 }
 
 App::~App() {

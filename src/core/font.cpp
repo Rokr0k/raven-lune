@@ -24,8 +24,8 @@ SDL_Surface *Font::renderText(std::string_view text, float size) {
 
 SDL_Texture *Font::renderText(SDL_Renderer *renderer, std::string_view text,
                               float size) {
-  SDL_Surface *temp = renderText(text, size);
-  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, temp);
-  SDL_DestroySurface(temp);
+  SDL_Surface *surface = renderText(text, size);
+  SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
+  SDL_DestroySurface(surface);
   return texture;
 }

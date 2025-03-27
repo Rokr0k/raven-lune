@@ -9,65 +9,66 @@
 
 using namespace rl;
 
-std::size_t ListScene::gindex = 0;
+std::size_t ListScene::s_index = 0;
 
 ListScene::ListScene(App &app)
-    : Scene(app), loaded(false), selected(false), loading(nullptr),
-      noCharts(nullptr), index(0) {}
+    : Scene(app), m_loaded(false), m_selected(false), m_loading(nullptr),
+      m_no_charts(nullptr), m_index(0) {}
 
 ListScene::~ListScene() {
-  gindex = index;
-  SDL_DestroyTexture(loading);
-  SDL_DestroyTexture(noCharts);
+  s_index = m_index;
+  SDL_DestroyTexture(m_loading);
+  SDL_DestroyTexture(m_no_charts);
 }
 
 void ListScene::init() {
-  file.load();
+  m_file.load();
 
   Font font;
   font.load("res/fonts/NotoSansCJK-Regular.ttc");
 
   float w, h;
-  loading = font.renderText(app().renderer(), "Loading...", 40);
-  SDL_GetTextureSize(loading, &w, &h);
-  loadingRect = {0, 0, w / h * 40, 40};
-  noCharts = font.renderText(app().renderer(), "No charts available.", 40);
-  SDL_GetTextureSize(noCharts, &w, &h);
-  noChartsRect = {0, 0, w / h * 40, 40};
+  m_loading = font.renderText(app().renderer(), "Loading...", 40);
+  SDL_GetTextureSize(m_loading, &w, &h);
+  m_loading_rect = {0, 0, w / h * 40, 40};
+  m_no_charts = font.renderText(app().renderer(), "No charts available.", 40);
+  SDL_GetTextureSize(m_no_charts, &w, &h);
+  m_no_charts_rect = {0, 0, w / h * 40, 40};
 }
 
 void ListScene::draw() {
-  if (!loaded) {
-    loaded = file.is_loading();
-    SDL_RenderTexture(app().renderer(), loading, NULL, &loadingRect);
-    if (loaded) {
+  if (!m_loaded) {
+    m_loaded = m_file.is_loading();
+    SDL_RenderTexture(app().renderer(), m_loading, nullptr, &m_loading_rect);
+    if (m_loaded) {
       onload();
     }
-  } else if (!selected) {
-    if (infos.empty()) {
-      SDL_RenderTexture(app().renderer(), noCharts, NULL, &noChartsRect);
-    } else if (index < infos.size()) {
-      SDL_RenderTexture(app().renderer(), infos[index].genre, NULL,
-                        &infos[index].genreRect);
-      SDL_RenderTexture(app().renderer(), infos[index].title, NULL,
-                        &infos[index].titleRect);
-      SDL_RenderTexture(app().renderer(), infos[index].subtitle, NULL,
-                        &infos[index].subtitleRect);
-      SDL_RenderTexture(app().renderer(), infos[index].artist, NULL,
-                        &infos[index].artistRect);
-      SDL_RenderTexture(app().renderer(), infos[index].level, NULL,
-                        &infos[index].levelRect);
-      SDL_RenderTexture(app().renderer(), infos[index].banner, NULL,
-                        &infos[index].bannerRect);
-      SDL_RenderTexture(app().renderer(), infos[index].filename, NULL,
-                        &infos[index].filenameRect);
+  } else if (!m_selected) {
+    if (m_infos.empty()) {
+      SDL_RenderTexture(app().renderer(), m_no_charts, nullptr,
+                        &m_no_charts_rect);
+    } else if (m_index < m_infos.size()) {
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].genre, nullptr,
+                        &m_infos[m_index].genreRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].title, nullptr,
+                        &m_infos[m_index].titleRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].subtitle, nullptr,
+                        &m_infos[m_index].subtitleRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].artist, nullptr,
+                        &m_infos[m_index].artistRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].level, nullptr,
+                        &m_infos[m_index].levelRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].banner, nullptr,
+                        &m_infos[m_index].bannerRect);
+      SDL_RenderTexture(app().renderer(), m_infos[m_index].filename, nullptr,
+                        &m_infos[m_index].filenameRect);
     }
   } else {
-    SDL_RenderTexture(app().renderer(), infos[index].stagefile, NULL,
-                      &infos[index].stagefileRect);
-    if (timer < SDL_GetTicks()) {
+    SDL_RenderTexture(app().renderer(), m_infos[m_index].stagefile, nullptr,
+                      &m_infos[m_index].stagefileRect);
+    if (m_timer < SDL_GetTicks()) {
       app().change_scene(
-          new PlayScene(app(), file.charts()[index], autoSelected));
+          new PlayScene(app(), m_file.charts()[m_index], m_auto_selected));
     }
   }
 }
@@ -75,31 +76,31 @@ void ListScene::draw() {
 void ListScene::onkeydown(const SDL_KeyboardEvent &key) {
   switch (key.key) {
   case SDLK_LEFT:
-    if (loaded && !selected) {
-      index = (index + infos.size() - 1) % infos.size();
+    if (m_loaded && !m_selected) {
+      m_index = (m_index + m_infos.size() - 1) % m_infos.size();
     }
     break;
   case SDLK_RIGHT:
-    if (loaded && !selected) {
-      index = (index + 1) % infos.size();
+    if (m_loaded && !m_selected) {
+      m_index = (m_index + 1) % m_infos.size();
     }
     break;
   case SDLK_RETURN:
-    if (loaded && !selected && index < infos.size()) {
-      selected = true;
-      autoSelected = key.mod & SDL_KMOD_SHIFT;
-      timer = SDL_GetTicks() + 2000;
+    if (m_loaded && !m_selected && m_index < m_infos.size()) {
+      m_selected = true;
+      m_auto_selected = key.mod & SDL_KMOD_SHIFT;
+      m_timer = SDL_GetTicks() + 2000;
     }
     break;
   case SDLK_R:
-    if (loaded && !selected) {
-      loaded = false;
-      file.load();
-      index = 0;
+    if (m_loaded && !m_selected) {
+      m_loaded = false;
+      m_file.load();
+      m_index = 0;
     }
     break;
   case SDLK_K:
-    if (!selected) {
+    if (!m_selected) {
       app().change_scene(new KeysScene(app()));
     }
     break;
@@ -109,11 +110,11 @@ void ListScene::onkeydown(const SDL_KeyboardEvent &key) {
   }
 }
 
-ListScene::info_t::info_t()
+ListScene::ChartInfo::ChartInfo()
     : genre(nullptr), title(nullptr), subtitle(nullptr), artist(nullptr),
       level(nullptr), banner(nullptr), stagefile(nullptr), filename(nullptr) {}
 
-ListScene::info_t::info_t(info_t &&rhs) noexcept
+ListScene::ChartInfo::ChartInfo(ChartInfo &&rhs) noexcept
     : genre(rhs.genre), genreRect(rhs.genreRect), title(rhs.title),
       titleRect(rhs.titleRect), subtitle(rhs.subtitle),
       subtitleRect(rhs.subtitleRect), artist(rhs.artist),
@@ -131,7 +132,8 @@ ListScene::info_t::info_t(info_t &&rhs) noexcept
   rhs.filename = nullptr;
 }
 
-ListScene::info_t &ListScene::info_t::operator=(info_t &&rhs) noexcept {
+ListScene::ChartInfo &
+ListScene::ChartInfo::operator=(ChartInfo &&rhs) noexcept {
   std::swap(genre, rhs.genre);
   genreRect = rhs.genreRect;
   std::swap(title, rhs.title);
@@ -152,7 +154,7 @@ ListScene::info_t &ListScene::info_t::operator=(info_t &&rhs) noexcept {
   return *this;
 }
 
-ListScene::info_t::~info_t() {
+ListScene::ChartInfo::~ChartInfo() {
   SDL_DestroyTexture(genre);
   SDL_DestroyTexture(title);
   SDL_DestroyTexture(subtitle);
@@ -167,9 +169,9 @@ void ListScene::onload() {
   Font font;
   font.load("res/fonts/NotoSansCJK-Regular.ttc");
 
-  index = gindex;
-  for (const bms::Chart &chart : file.charts()) {
-    info_t info = {};
+  m_index = s_index;
+  for (const bms::Chart &chart : m_file.charts()) {
+    ChartInfo info = {};
     float w, h;
     info.genre =
         font.renderText(app().renderer(), bms::sjis_to_utf8(chart.genre()), 40);
@@ -219,6 +221,6 @@ void ListScene::onload() {
       SDL_SetTextureColorMod(info.level, 0xff, 0x00, 0x00);
       break;
     }
-    infos.push_back(std::move(info));
+    m_infos.push_back(std::move(info));
   }
 }

@@ -17,18 +17,7 @@ public:
   void onkeydown(const SDL_KeyboardEvent &event) override;
 
 private:
-  FileSystem file;
-
-  bool loaded;
-  bool selected;
-  bool autoSelected;
-  Uint32 timer;
-  SDL_Texture *loading;
-  SDL_FRect loadingRect;
-  SDL_Texture *noCharts;
-  SDL_FRect noChartsRect;
-
-  struct info_t {
+  struct ChartInfo {
     SDL_Texture *genre;
     SDL_FRect genreRect;
     SDL_Texture *title;
@@ -46,20 +35,32 @@ private:
     SDL_Texture *filename;
     SDL_FRect filenameRect;
 
-    info_t();
+    ChartInfo();
 
-    info_t(const info_t &) = delete;
-    info_t &operator=(const info_t &) = delete;
+    ChartInfo(const ChartInfo &) = delete;
+    ChartInfo &operator=(const ChartInfo &) = delete;
 
-    info_t(info_t &&rhs) noexcept;
-    info_t &operator=(info_t &&rhs) noexcept;
+    ChartInfo(ChartInfo &&rhs) noexcept;
+    ChartInfo &operator=(ChartInfo &&rhs) noexcept;
 
-    ~info_t();
+    ~ChartInfo();
   };
-  std::vector<info_t> infos;
-  size_t index;
 
-  static size_t gindex;
+  FileSystem m_file;
+
+  bool m_loaded;
+  bool m_selected;
+  bool m_auto_selected;
+  Uint32 m_timer;
+  SDL_Texture *m_loading;
+  SDL_FRect m_loading_rect;
+  SDL_Texture *m_no_charts;
+  SDL_FRect m_no_charts_rect;
+
+  std::vector<ChartInfo> m_infos;
+  size_t m_index;
+
+  static size_t s_index;
 
   void onload();
 };

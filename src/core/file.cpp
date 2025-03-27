@@ -39,7 +39,7 @@ void FileSystem::load() {
                   chart.parse_bms(file);
 
                   std::lock_guard lock(mutex);
-                  m_charts.push_back(chart);
+                  m_charts.push_back(std::move(chart));
                 },
                 i.path().string()));
           }

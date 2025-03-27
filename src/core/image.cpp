@@ -11,7 +11,7 @@ SDL_Surface *image::load_image(std::string_view file) {
       return img;
     }
   }
-  return NULL;
+  return nullptr;
 }
 
 SDL_Texture *image::load_image(SDL_Renderer *renderer, std::string_view file) {
