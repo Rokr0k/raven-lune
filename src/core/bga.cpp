@@ -29,7 +29,7 @@ public:
 static std::map<int, BGA> textures;
 
 void bga::load(SDL_Renderer *renderer, int key, const std::string &file) {
-  SDL_Surface *img = image::loadImage(file);
+  SDL_Surface *img = image::load_image(file);
   if (img) {
     SDL_SetSurfaceColorKey(img, true, SDL_MapSurfaceRGB(img, 0x00, 0x00, 0x00));
     textures[key] = SDL_CreateTextureFromSurface(renderer, img);

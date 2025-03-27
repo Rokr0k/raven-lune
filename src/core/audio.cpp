@@ -22,7 +22,7 @@ void audio::loadAudio(int index, const std::string &file) {
     Mix_FreeChunk(audios[index]);
     audios[index] = NULL;
   }
-  for (const std::string &i : file::getAltFiles(file)) {
+  for (const std::string &i : FileSystem::get_alt_files(file)) {
     audios[index] = Mix_LoadWAV(i.c_str());
     if (audios[index]) {
       break;

@@ -5,7 +5,7 @@
 
 namespace rl {
 namespace image {
-SDL_Surface *loadImage(const std::string &file);
-SDL_Texture *loadImage(SDL_Renderer *renderer, const std::string &file);
+SDL_Surface *load_image(const std::string &file);
+SDL_Texture *load_image(SDL_Renderer *renderer, const std::string &file);
 } // namespace image
 } // namespace rl

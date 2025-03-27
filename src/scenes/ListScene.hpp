@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../core/Scene.hpp"
+#include "../core/file.hpp"
 #include <bmsparser.hpp>
 #include <vector>
 
@@ -16,6 +17,8 @@ public:
   void onkeydown(const SDL_KeyboardEvent &event) override;
 
 private:
+  FileSystem file;
+
   bool loaded;
   bool selected;
   bool autoSelected;
@@ -24,6 +27,7 @@ private:
   SDL_FRect loadingRect;
   SDL_Texture *noCharts;
   SDL_FRect noChartsRect;
+
   struct info_t {
     SDL_Texture *genre;
     SDL_FRect genreRect;

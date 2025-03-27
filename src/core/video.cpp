@@ -6,7 +6,7 @@ using namespace rl;
 Video::Video(SDL_Renderer *renderer, const std::string &file)
     : texture(nullptr), formatCtx(nullptr), streamIndex(-1), codecCtx(nullptr),
       lastDecodedFrameTime(-1) {
-  for (const std::string &i : file::getAltFiles(file)) {
+  for (const std::string &i : FileSystem::get_alt_files(file)) {
     if (avformat_open_input(&formatCtx, i.c_str(), nullptr, nullptr) == 0) {
       break;
     }

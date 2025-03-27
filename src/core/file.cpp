@@ -6,14 +6,26 @@
 
 using namespace rl;
 
-std::vector<bms::Chart *> file::charts;
-std::future<void> file::loading;
+FileSystem::FileSystem() {}
 
-void file::initialise() {
-  loading = std::async(std::launch::async, []() {
+FileSystem::~FileSystem() {
+  m_loading.wait();
+  for (const bms::Chart *chart : m_charts) {
+    delete chart;
+  }
+}
+
+bool FileSystem::is_loading() const {
+  return m_loading.wait_for(std::chrono::nanoseconds(1)) ==
+         std::future_status::ready;
+}
+
+void FileSystem::load() {
+  m_loading = std::async(std::launch::async, [this]() {
     std::ifstream list("res/data/list.txt");
     std::string dir;
     std::vector<std::future<void>> tasks;
+    std::mutex mutex;
     while (std::getline(list, dir)) {
       if (std::filesystem::exists(dir)) {
         for (const std::filesystem::directory_entry &i :
@@ -27,10 +39,11 @@ void file::initialise() {
                                std::regex(R"(\.bm[sel])"))) {
             tasks.push_back(std::async(
                 std::launch::async,
-                [](std::string file) {
+                [this, &mutex](std::string file) {
                   bms::Chart *chart = bms::parseBMS(file);
                   if (chart) {
-                    file::charts.push_back(chart);
+                    std::lock_guard lock(mutex);
+                    m_charts.push_back(chart);
                   }
                 },
                 i.path().string()));
@@ -42,24 +55,16 @@ void file::initialise() {
     for (const std::future<void> &task : tasks) {
       task.wait();
     }
-    std::stable_sort(file::charts.begin(), file::charts.end(),
+    std::stable_sort(m_charts.begin(), m_charts.end(),
                      [](const bms::Chart *a, const bms::Chart *b) {
                        return a->filename < b->filename;
                      });
   });
 }
 
-void file::release() {
-  file::loading.wait();
-  for (const bms::Chart *chart : file::charts) {
-    delete chart;
-  }
-  file::charts.clear();
-}
-
-std::vector<std::string> file::getAltFiles(const std::string &file) {
+std::vector<std::string> FileSystem::get_alt_files(std::string_view filename) {
   std::vector<std::string> res;
-  std::filesystem::path path(file);
+  std::filesystem::path path(filename);
   std::filesystem::path parent(path.parent_path());
   if (std::filesystem::exists(parent)) {
     for (const std::filesystem::directory_entry &i :

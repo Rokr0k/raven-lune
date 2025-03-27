@@ -22,6 +22,8 @@ ListScene::~ListScene() {
 }
 
 void ListScene::init() {
+  file.load();
+
   float w, h;
   loading = font::renderText(app().renderer(), "Loading...", 40);
   SDL_GetTextureSize(loading, &w, &h);
@@ -33,8 +35,7 @@ void ListScene::init() {
 
 void ListScene::draw() {
   if (!loaded) {
-    loaded = file::loading.wait_for(std::chrono::nanoseconds(1)) ==
-             std::future_status::ready;
+    loaded = file.is_loading();
     SDL_RenderTexture(app().renderer(), loading, NULL, &loadingRect);
     if (loaded) {
       onload();
@@ -63,7 +64,7 @@ void ListScene::draw() {
                       &infos[index].stagefileRect);
     if (timer < SDL_GetTicks()) {
       app().change_scene(
-          new PlayScene(app(), file::charts[index], autoSelected));
+          new PlayScene(app(), file.charts()[index], autoSelected));
     }
   }
 }
@@ -90,8 +91,7 @@ void ListScene::onkeydown(const SDL_KeyboardEvent &key) {
   case SDLK_R:
     if (loaded && !selected) {
       loaded = false;
-      file::release();
-      file::initialise();
+      file.load();
       index = 0;
     }
     break;
@@ -165,7 +165,7 @@ void ListScene::onload() {
   font::loadSize(60);
   font::loadSize(40);
   font::loadSize(20);
-  for (const bms::Chart *chart : file::charts) {
+  for (const bms::Chart *chart : file.charts()) {
     info_t info = {};
     float w, h;
     info.genre =
@@ -188,9 +188,9 @@ void ListScene::onload() {
                                   std::to_string(chart->playLevel), 60);
     SDL_GetTextureSize(info.level, &w, &h);
     info.levelRect = {20, 200, std::min(w / h * 60, 600.0f), 60};
-    info.banner = image::loadImage(app().renderer(), chart->banner);
+    info.banner = image::load_image(app().renderer(), chart->banner);
     info.bannerRect = {0, 480 - 1024.0f / 6, 640, 1024.0f / 6};
-    info.stagefile = image::loadImage(app().renderer(), chart->stagefile);
+    info.stagefile = image::load_image(app().renderer(), chart->stagefile);
     info.stagefileRect = {0, 0, 640, 480};
     info.filename = font::renderText(app().renderer(), chart->filename, 20);
     SDL_GetTextureSize(info.filename, &w, &h);

@@ -2,17 +2,29 @@
 
 #include <bmsparser.hpp>
 #include <future>
+#include <span>
+#include <string_view>
 #include <vector>
 
 namespace rl {
-namespace file {
-extern std::vector<bms::Chart *> charts;
-extern std::future<void> loading;
+class FileSystem {
+public:
+  FileSystem();
 
-void initialise();
+  FileSystem(const FileSystem &) = delete;
+  FileSystem &operator=(const FileSystem &) = delete;
 
-void release();
+  ~FileSystem();
 
-std::vector<std::string> getAltFiles(const std::string &file);
-} // namespace file
+  std::span<bms::Chart *const> charts() const { return m_charts; }
+  bool is_loading() const;
+
+  void load();
+
+  static std::vector<std::string> get_alt_files(std::string_view filename);
+
+private:
+  std::vector<bms::Chart *> m_charts;
+  std::future<void> m_loading;
+};
 } // namespace rl
