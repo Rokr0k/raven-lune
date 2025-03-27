@@ -3,6 +3,7 @@
 #include "../core/Scene.hpp"
 #include "../core/audio.hpp"
 #include "../core/font.hpp"
+#include "../core/keys.hpp"
 #include <bmsparser.hpp>
 #include <map>
 
@@ -25,8 +26,9 @@ private:
     Obj(const bms::Obj &obj) : bms::Obj(obj), executed(false) {}
   };
 
-  Audio audio;
   Font font;
+  Keys keys;
+  Audio audio;
 
   bms::Chart chart;
 

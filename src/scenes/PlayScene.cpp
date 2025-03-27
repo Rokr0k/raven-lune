@@ -1,6 +1,5 @@
 #include "PlayScene.hpp"
 #include "../core/bga.hpp"
-#include "../core/keys.hpp"
 #include "ListScene.hpp"
 #include "ResultScene.hpp"
 #include <algorithm>
@@ -32,6 +31,7 @@ PlayScene::~PlayScene() {
 
 void PlayScene::init() {
   font.load("res/fonts/NotoSansCJK-Regular.ttc");
+  keys.load();
 
   for (int i = 0; i < 1296; i++) {
     if (!chart.wavs()[i].empty()) {
@@ -616,80 +616,80 @@ void PlayScene::draw() {
 void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
   if (!key.repeat && !automatic) {
     if (chart.type() == bms::Chart::Type::Single) {
-      if (key.key == keys::getKey(keys::KeysType::S_SU) ||
-          key.key == keys::getKey(keys::KeysType::S_SD)) {
+      if (key.key == keys.get(Keys::Type::S_SU) ||
+          key.key == keys.get(Keys::Type::S_SD)) {
         keydown(1, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_1)) {
+      if (key.key == keys.get(Keys::Type::S_1)) {
         keydown(1, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_2)) {
+      if (key.key == keys.get(Keys::Type::S_2)) {
         keydown(1, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_3)) {
+      if (key.key == keys.get(Keys::Type::S_3)) {
         keydown(1, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_4)) {
+      if (key.key == keys.get(Keys::Type::S_4)) {
         keydown(1, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_5)) {
+      if (key.key == keys.get(Keys::Type::S_5)) {
         keydown(1, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_8)) {
+      if (key.key == keys.get(Keys::Type::S_8)) {
         keydown(1, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_9)) {
+      if (key.key == keys.get(Keys::Type::S_9)) {
         keydown(1, 9);
       }
     } else if (chart.type() == bms::Chart::Type::Dual) {
-      if (key.key == keys::getKey(keys::KeysType::D1_SU) ||
-          key.key == keys::getKey(keys::KeysType::D1_SD)) {
+      if (key.key == keys.get(Keys::Type::D1_SU) ||
+          key.key == keys.get(Keys::Type::D1_SD)) {
         keydown(1, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_1)) {
+      if (key.key == keys.get(Keys::Type::D1_1)) {
         keydown(1, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_2)) {
+      if (key.key == keys.get(Keys::Type::D1_2)) {
         keydown(1, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_3)) {
+      if (key.key == keys.get(Keys::Type::D1_3)) {
         keydown(1, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_4)) {
+      if (key.key == keys.get(Keys::Type::D1_4)) {
         keydown(1, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_5)) {
+      if (key.key == keys.get(Keys::Type::D1_5)) {
         keydown(1, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_8)) {
+      if (key.key == keys.get(Keys::Type::D1_8)) {
         keydown(1, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_9)) {
+      if (key.key == keys.get(Keys::Type::D1_9)) {
         keydown(1, 9);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_SU) ||
-          key.key == keys::getKey(keys::KeysType::D2_SD)) {
+      if (key.key == keys.get(Keys::Type::D2_SU) ||
+          key.key == keys.get(Keys::Type::D2_SD)) {
         keydown(2, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_1)) {
+      if (key.key == keys.get(Keys::Type::D2_1)) {
         keydown(2, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_2)) {
+      if (key.key == keys.get(Keys::Type::D2_2)) {
         keydown(2, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_3)) {
+      if (key.key == keys.get(Keys::Type::D2_3)) {
         keydown(2, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_4)) {
+      if (key.key == keys.get(Keys::Type::D2_4)) {
         keydown(2, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_5)) {
+      if (key.key == keys.get(Keys::Type::D2_5)) {
         keydown(2, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_8)) {
+      if (key.key == keys.get(Keys::Type::D2_8)) {
         keydown(2, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_9)) {
+      if (key.key == keys.get(Keys::Type::D2_9)) {
         keydown(2, 9);
       }
     }
@@ -740,80 +740,80 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
 void PlayScene::onkeyup(const SDL_KeyboardEvent &key) {
   if (!automatic) {
     if (chart.type() == bms::Chart::Type::Single) {
-      if (key.key == keys::getKey(keys::KeysType::S_SU) ||
-          key.key == keys::getKey(keys::KeysType::S_SD)) {
+      if (key.key == keys.get(Keys::Type::S_SU) ||
+          key.key == keys.get(Keys::Type::S_SD)) {
         keyup(1, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_1)) {
+      if (key.key == keys.get(Keys::Type::S_1)) {
         keyup(1, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_2)) {
+      if (key.key == keys.get(Keys::Type::S_2)) {
         keyup(1, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_3)) {
+      if (key.key == keys.get(Keys::Type::S_3)) {
         keyup(1, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_4)) {
+      if (key.key == keys.get(Keys::Type::S_4)) {
         keyup(1, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_5)) {
+      if (key.key == keys.get(Keys::Type::S_5)) {
         keyup(1, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_8)) {
+      if (key.key == keys.get(Keys::Type::S_8)) {
         keyup(1, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::S_9)) {
+      if (key.key == keys.get(Keys::Type::S_9)) {
         keyup(1, 9);
       }
     } else if (chart.type() == bms::Chart::Type::Dual) {
-      if (key.key == keys::getKey(keys::KeysType::D1_SU) ||
-          key.key == keys::getKey(keys::KeysType::D1_SD)) {
+      if (key.key == keys.get(Keys::Type::D1_SU) ||
+          key.key == keys.get(Keys::Type::D1_SD)) {
         keyup(1, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_1)) {
+      if (key.key == keys.get(Keys::Type::D1_1)) {
         keyup(1, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_2)) {
+      if (key.key == keys.get(Keys::Type::D1_2)) {
         keyup(1, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_3)) {
+      if (key.key == keys.get(Keys::Type::D1_3)) {
         keyup(1, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_4)) {
+      if (key.key == keys.get(Keys::Type::D1_4)) {
         keyup(1, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_5)) {
+      if (key.key == keys.get(Keys::Type::D1_5)) {
         keyup(1, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_8)) {
+      if (key.key == keys.get(Keys::Type::D1_8)) {
         keyup(1, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::D1_9)) {
+      if (key.key == keys.get(Keys::Type::D1_9)) {
         keyup(1, 9);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_SU) ||
-          key.key == keys::getKey(keys::KeysType::D2_SD)) {
+      if (key.key == keys.get(Keys::Type::D2_SU) ||
+          key.key == keys.get(Keys::Type::D2_SD)) {
         keyup(2, 6);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_1)) {
+      if (key.key == keys.get(Keys::Type::D2_1)) {
         keyup(2, 1);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_2)) {
+      if (key.key == keys.get(Keys::Type::D2_2)) {
         keyup(2, 2);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_3)) {
+      if (key.key == keys.get(Keys::Type::D2_3)) {
         keyup(2, 3);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_4)) {
+      if (key.key == keys.get(Keys::Type::D2_4)) {
         keyup(2, 4);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_5)) {
+      if (key.key == keys.get(Keys::Type::D2_5)) {
         keyup(2, 5);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_8)) {
+      if (key.key == keys.get(Keys::Type::D2_8)) {
         keyup(2, 8);
       }
-      if (key.key == keys::getKey(keys::KeysType::D2_9)) {
+      if (key.key == keys.get(Keys::Type::D2_9)) {
         keyup(2, 9);
       }
     }

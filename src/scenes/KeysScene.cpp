@@ -1,5 +1,4 @@
 #include "KeysScene.hpp"
-#include "../core/keys.hpp"
 #include "ListScene.hpp"
 
 using namespace rl;
@@ -8,10 +7,11 @@ KeysScene::KeysScene(App &app)
     : Scene(app), keyType(0), mode(0), selected(false), pressed{},
       ranges{{0, 9}, {9, 27}} {}
 
-KeysScene::~KeysScene() { keys::save(); }
+KeysScene::~KeysScene() { keys.save(); }
 
 void KeysScene::init() {
-  keys::load();
+  keys.load();
+
   keyRects[0] = {50, 50, 30, 20};
   keyRects[1] = {50, 70, 30, 20};
   keyRects[2] = {80, 50, 20, 40};
@@ -80,12 +80,12 @@ void KeysScene::onkeydown(const SDL_KeyboardEvent &key) {
       selected = false;
     } else if (key.key != SDLK_UP && key.key != SDLK_DOWN &&
                key.key != SDLK_RETURN && key.key != SDLK_BACKSPACE) {
-      keys::setKey((keys::KeysType)keyType, key.key);
+      keys.set((Keys::Type)keyType, key.key);
       selected = false;
     }
   } else {
     for (int i = ranges[mode].first; i < ranges[mode].second; i++) {
-      if (key.key == keys::getKey((keys::KeysType)i)) {
+      if (key.key == keys.get((Keys::Type)i)) {
         pressed[i] = true;
         break;
       }
@@ -117,7 +117,7 @@ void KeysScene::onkeydown(const SDL_KeyboardEvent &key) {
 void KeysScene::onkeyup(const SDL_KeyboardEvent &key) {
   if (!selected) {
     for (int i = ranges[mode].first; i < ranges[mode].second; i++) {
-      if (key.key == keys::getKey((keys::KeysType)i)) {
+      if (key.key == keys.get((Keys::Type)i)) {
         pressed[i] = false;
         break;
       }

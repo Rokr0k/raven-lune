@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../core/Scene.hpp"
+#include "../core/keys.hpp"
 #include <vector>
 
 namespace rl {
@@ -16,6 +17,8 @@ public:
   void onkeyup(const SDL_KeyboardEvent &key) override;
 
 private:
+  Keys keys;
+
   int keyType;
   int mode;
   bool selected;

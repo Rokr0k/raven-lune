@@ -4,29 +4,31 @@
 
 using namespace rl;
 
-static std::map<keys::KeysType, SDL_Keycode> keymap;
+Keys::Keys() {}
 
-void keys::load() {
+Keys::~Keys() {}
+
+void Keys::load() {
   std::ifstream input("res/data/keys.txt");
   for (int i = 0; i < 27; i++) {
-    input >> keymap[(keys::KeysType)i];
+    input >> m_keymap[(Keys::Type)i];
   }
   input.close();
 }
 
-void keys::save() {
+void Keys::save() {
   std::ofstream output("res/data/keys.txt");
   for (int i = 0; i < 27; i++) {
-    output << keymap[(keys::KeysType)i] << std::endl;
+    output << m_keymap[(Keys::Type)i] << std::endl;
   }
   output.close();
 }
 
-void keys::setKey(keys::KeysType type, SDL_Keycode key) { keymap[type] = key; }
+void Keys::set(Keys::Type type, SDL_Keycode key) { m_keymap[type] = key; }
 
-SDL_Keycode keys::getKey(keys::KeysType type) {
-  if (keymap.find(type) != keymap.end()) {
-    return keymap[type];
+SDL_Keycode Keys::get(Keys::Type type) {
+  if (m_keymap.find(type) != m_keymap.end()) {
+    return m_keymap[type];
   } else {
     return -1;
   }
