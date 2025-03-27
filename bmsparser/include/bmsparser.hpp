@@ -1,249 +1,199 @@
-#ifndef __BMSPARSER_H__
-#define __BMSPARSER_H__
+#ifndef BMSPARSER_H
+#define BMSPARSER_H
 
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace bms {
-/// Object Class
 class Obj {
 public:
-  /// Type of the objects
   enum class Type {
-    /// Channel 01.
     BGM,
-
-    /// Channel 04, 06, 07.
     BMP,
-
-    /// Channel 11~19, 21~29, 51~59, 61~69.
     NOTE,
-
-    /// Channel 31~39, 41~49.
     INVISIBLE,
+    BOMB,
+  };
 
-    /// Channel D1~D9, E1~E9.
-    BOMB
-  } type;
+  struct BGMData {
+    int key;
+  };
+  struct BMPData {
+    int key;
+    int layer;
+  };
+  struct NoteData {
+    int player;
+    int line;
+    int key;
+    bool end;
+  };
+  struct MiscData {
+    int player;
+    int line;
+    int key;
+  };
 
-  /// Position of the object
-  float pos;
+  Obj(float pos, float time, const BGMData &bgm)
+      : m_type(Type::BGM), m_pos(pos), m_time(time), m_bgm(bgm) {}
+  Obj(float pos, float time, const BMPData &bmp)
+      : m_type(Type::BMP), m_pos(pos), m_time(time), m_bmp(bmp) {}
+  Obj(float pos, float time, const NoteData &note)
+      : m_type(Type::NOTE), m_pos(pos), m_time(time), m_note(note) {}
+  Obj(Type type, float pos, float time, const MiscData &misc)
+      : m_type(type), m_pos(pos), m_time(time), m_misc(misc) {}
 
-  /// Time it will be executed
-  float time;
+  Obj(const Obj &rhs)
+      : m_type(rhs.m_type), m_pos(rhs.m_pos), m_time(rhs.m_time) {
+    switch (m_type) {
+    case Type::BGM:
+      m_bgm = rhs.m_bgm;
+      break;
+    case Type::BMP:
+      m_bmp = rhs.m_bmp;
+      break;
+    case Type::NOTE:
+      m_note = rhs.m_note;
+      break;
+    case Type::INVISIBLE:
+    case Type::BOMB:
+      m_misc = rhs.m_misc;
+      break;
+    }
+  }
+
+  Obj &operator=(const Obj &rhs) {
+    m_type = rhs.m_type;
+    m_pos = rhs.m_pos;
+    m_time = rhs.m_time;
+
+    switch (m_type) {
+    case Type::BGM:
+      m_bgm = rhs.m_bgm;
+      break;
+    case Type::BMP:
+      m_bmp = rhs.m_bmp;
+      break;
+    case Type::NOTE:
+      m_note = rhs.m_note;
+      break;
+    case Type::INVISIBLE:
+    case Type::BOMB:
+      m_misc = rhs.m_misc;
+      break;
+    }
+
+    return *this;
+  }
+
+  Type type() const { return m_type; }
+  float pos() const { return m_pos; }
+  float time() const { return m_time; }
+  const BGMData &bgm() const { return m_bgm; }
+  const BMPData &bmp() const { return m_bmp; }
+  const NoteData &note() const { return m_note; }
+  const MiscData &misc() const { return m_misc; }
+
+private:
+  Type m_type;
+  float m_pos;
+  float m_time;
 
   union {
-    /// Info for BGM Object
-    struct {
-      /// WAV Index
-      int key;
-    } bgm;
-
-    /// Info for BMP Object
-    struct {
-      /// BMP Index
-      int key;
-
-      /**
-       * -1: Poor BGA
-       * 0: BGA Base
-       * 1: BGA Layer
-       */
-      int layer;
-    } bmp;
-
-    /// Info for Note
-    struct {
-      /// Player Number
-      int player;
-
-      /// Line Number
-      int line;
-
-      /// WAV Index
-      int key;
-
-      /// Whether it is the end of a long note
-      bool end;
-    } note;
-
-    /// Info for Invisible Notes and Bombs
-    struct {
-      /// Player Number
-      int player;
-
-      /// Line Number
-      int line;
-
-      /**
-       * Invisible Note: WAV Index
-       * Bomb Note: Damage, 1295 is the maximum
-       */
-      int key;
-    } misc;
+    BGMData m_bgm;
+    BMPData m_bmp;
+    NoteData m_note;
+    MiscData m_misc;
   };
 };
 
-/// Sector Class
 class Sector {
 public:
-  /// Position of the start of the sector
-  float pos;
-
-  /// Time the sector will be started
-  float time;
-
-  /// Scroll speed
-  float bpm;
-
-  /// If false, it won't use this sector in the exactly same time
-  bool inclusive;
-
-  /**
-   * Create Sector.
-   * \param pos Position
-   * \param time When the sector will be started
-   * \param bpm Scroll speed
-   * \param inclusive Whether the sector is inclusive
-   */
   Sector(float pos, float time, float bpm, bool inclusive)
-      : pos(pos), time(time), bpm(bpm), inclusive(inclusive) {}
+      : m_pos(pos), m_time(time), m_bpm(bpm), m_inclusive(inclusive) {}
 
-  /**
-   * Convert position to time.
-   * \param pos Position
-   * \return Time
-   */
+  Sector(const Sector &) = default;
+  Sector &operator=(const Sector &) = default;
+
+  float pos() const { return m_pos; }
+  float time() const { return m_time; }
+  float bpm() const { return m_bpm; }
+  float is_inclusive() const { return m_inclusive; }
+
   float pos2time(float pos) const;
-
-  /**
-   * Convert time to position.
-   * \param time Time
-   * \return Position
-   */
   float time2pos(float time) const;
+
+private:
+  float m_pos;
+  float m_time;
+  float m_bpm;
+  bool m_inclusive;
 };
 
-/// Chart Class
 class Chart {
 public:
-  /// Type of the chart
   enum class Type {
-    /**
-     * 7K1S
-     * 16 11 12 13 14 15 18 19
-     */
     Single,
-
-    /**
-     * 14K2S
-     * 16 11 12 13 14 15 18 19 21 22 23 24 25 28 29 26
-     */
     Dual,
-  } type;
-
-  std::string filename;
-
-  /// Genre
-  std::string genre;
-
-  /// Title
-  std::string title;
-
-  /// Artist
-  std::string artist;
-
-  /// Subtitle
-  std::string subtitle;
-
-  /// Subartist
-  std::string subartist;
-
-  /// Path to the stagefile
-  std::string stagefile;
-
-  /// Path to the banner
-  std::string banner;
-
-  /// Play Level
-  int playLevel;
-
-  /**
-   * 1: Easy
-   * 2: Normal
-   * 3: Hyper
-   * 4: Another
-   * 5: Insane
-   */
-  int difficulty;
-
-  /// Total
-  float total;
-
-  /**
-   * 0: Very Hard
-   * 1: Hard
-   * 2: Normal
-   * 3: Easy
-   */
-  int rank;
-
-  /// Path to the WAV files
-  std::string *wavs;
-
-  /// Path to the BMP files
-  std::string *bmps;
-
-  /// Signatures
-  float *signatures;
-
-  /// Objs
-  std::vector<Obj> objs;
-
-  /// Sectors
-  std::vector<Sector> sectors;
+  };
 
   Chart();
-  Chart(const Chart &chart);
+
+  Chart(const Chart &rhs);
+  Chart &operator=(const Chart &rhs);
+
+  Chart(Chart &&rhs) noexcept;
+  Chart &operator=(Chart &&rhs) noexcept;
 
   ~Chart();
 
-  /**
-   * Convert fraction to position.
-   * \param frac Fraction
-   * \return Position
-   */
-  float frac2pos(float frac) const;
+  Type type() const { return m_type; }
+  std::string_view filename() const { return m_filename; }
+  std::string_view genre() const { return m_genre; }
+  std::string_view title() const { return m_title; }
+  std::string_view artist() const { return m_artist; }
+  std::string_view subtitle() const { return m_subtitle; }
+  std::string_view subartist() const { return m_subartist; }
+  std::string_view stagefile() const { return m_stagefile; }
+  std::string_view banner() const { return m_banner; }
+  int playLevel() const { return m_playLevel; }
+  int difficulty() const { return m_difficulty; }
+  float total() const { return m_total; }
+  int rank() const { return m_rank; }
+  std::span<const std::string> wavs() const { return {m_wavs, 1296}; }
+  std::span<const std::string> bmps() const { return {m_bmps, 1296}; }
+  std::span<const float> signatures() const { return {m_signatures, 1000}; }
+  std::span<const Obj> objs() const { return m_objs; }
+  std::span<const Sector> sectors() const { return m_sectors; }
 
-  /**
-   * Convert position to fraction.
-   * \param pos Position
-   * \return Fraction
-   */
-  float pos2frac(float pos) const;
+  float get_pos_from_frac(float frac) const;
+  float get_frac_from_pos(float pos) const;
+  float get_time_from_pos(float pos) const;
+  float get_pos_from_time(float time) const;
 
-  /**
-   * Convert position to time.
-   * \param pos Position
-   * \return Time
-   */
-  float pos2time(float pos) const;
+  void parse_bms(const std::string &filename);
 
-  /**
-   * Convert time to position.
-   * \param time Time
-   * \return Position
-   */
-  float time2pos(float time) const;
+private:
+  Type m_type;
+  std::string m_filename;
+  std::string m_genre;
+  std::string m_title;
+  std::string m_artist;
+  std::string m_subtitle;
+  std::string m_subartist;
+  std::string m_stagefile;
+  std::string m_banner;
+  int m_playLevel;
+  int m_difficulty;
+  float m_total;
+  int m_rank;
+  std::string *m_wavs;
+  std::string *m_bmps;
+  float *m_signatures;
+  std::vector<Obj> m_objs;
+  std::vector<Sector> m_sectors;
 };
-
-/**
- * Parse .bms file.
- * \param file Path to the file
- *
- * \throw std::invalid_argument Cannot read the file
- */
-Chart *parseBMS(const std::string &file);
 } // namespace bms
-
 #endif

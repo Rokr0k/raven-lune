@@ -16,7 +16,7 @@ public:
 
   ~FileSystem();
 
-  std::span<bms::Chart *const> charts() const { return m_charts; }
+  std::span<const bms::Chart> charts() const { return m_charts; }
   bool is_loading() const;
 
   void load();
@@ -24,7 +24,7 @@ public:
   static std::vector<std::string> get_alt_files(std::string_view filename);
 
 private:
-  std::vector<bms::Chart *> m_charts;
+  std::vector<bms::Chart> m_charts;
   std::future<void> m_loading;
 };
 } // namespace rl

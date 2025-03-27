@@ -17,7 +17,7 @@ constexpr float judgeLine[][5] = {
     {0.021f, 0.060f, 0.120f, 0.200f, 1.000f},
 };
 
-PlayScene::PlayScene(App &app, bms::Chart *chart, bool automatic)
+PlayScene::PlayScene(App &app, const bms::Chart &chart, bool automatic)
     : Scene(app), chart(chart), automatic(automatic) {}
 
 PlayScene::~PlayScene() {
@@ -37,18 +37,18 @@ PlayScene::~PlayScene() {
 
 void PlayScene::init() {
   for (int i = 0; i < 1296; i++) {
-    if (!chart->wavs[i].empty()) {
-      audio::loadAudio(i, chart->wavs[i]);
+    if (!chart.wavs()[i].empty()) {
+      audio::loadAudio(i, chart.wavs()[i]);
     }
-    if (!chart->bmps[i].empty()) {
-      bga::load(app().renderer(), i, chart->bmps[i]);
+    if (!chart.bmps()[i].empty()) {
+      bga::load(app().renderer(), i, chart.bmps()[i]);
     }
   }
 
-  objs.assign(chart->objs.begin(), chart->objs.end());
+  objs.assign(chart.objs().begin(), chart.objs().end());
 
   noteCnt = std::count_if(objs.begin(), objs.end(), [](const bms::Obj &a) {
-    return a.type == bms::Obj::Type::NOTE && !a.note.end;
+    return a.type() == bms::Obj::Type::NOTE && !a.note().end;
   });
 
   timer = SDL_GetTicks() + 5000;
@@ -62,11 +62,11 @@ void PlayScene::init() {
                                       std::to_string(speed * 10 / 4 % 10) +
                                       std::to_string(speed * 100 / 4 % 10),
                                   20);
-  if (chart->type == bms::Chart::Type::Single) {
+  if (chart.type() == bms::Chart::Type::Single) {
     float w, h;
     SDL_GetTextureSize(speedDisplay, &w, &h);
     speedDisplayRect = {160, 460, w / h * 20, 20};
-  } else if (chart->type == bms::Chart::Type::Dual) {
+  } else if (chart.type() == bms::Chart::Type::Dual) {
     float w, h;
     SDL_GetTextureSize(speedDisplay, &w, &h);
     speedDisplayRect = {320, 460, w / h * 20, 20};
@@ -86,20 +86,20 @@ void PlayScene::init() {
   bgas[0] = -1;
   bgas[1] = -1;
   bgas[2] = 0;
-  bgaRect = {(640 - (chart->type == bms::Chart::Type::Single ? 155 : 315) -
+  bgaRect = {(640 - (chart.type() == bms::Chart::Type::Single ? 155 : 315) -
               256) * 0.5f +
-                 (chart->type == bms::Chart::Type::Single ? 155 : 315),
+                 (chart.type() == bms::Chart::Type::Single ? 155 : 315),
              (480 - 256) * 0.5f, 256, 256};
 
   bpmDisplay = font::renderText(
       app().renderer(),
-      std::to_string((int)chart->sectors[sectorIdx].bpm).substr(0, 3), 20);
-  if (chart->type == bms::Chart::Type::Single) {
+      std::to_string((int)chart.sectors()[sectorIdx].bpm()).substr(0, 3), 20);
+  if (chart.type() == bms::Chart::Type::Single) {
     float w, h;
     SDL_GetTextureSize(bpmDisplay, &w, &h);
     bpmDisplayRect = {400 - w / h * 10, 450, w / h * 20, 20};
   }
-  if (chart->type == bms::Chart::Type::Dual) {
+  if (chart.type() == bms::Chart::Type::Dual) {
     float w, h;
     SDL_GetTextureSize(bpmDisplay, &w, &h);
     bpmDisplayRect = {480 - w / h * 10, 450, w / h * 20, 20};
@@ -111,13 +111,13 @@ void PlayScene::init() {
     }
   }
 
-  if (chart->type == bms::Chart::Type::Single) {
+  if (chart.type() == bms::Chart::Type::Single) {
     gaugeDisplayRect[0] = {165, 430 - 380 * std::min(gauge, 80.0f) * 0.01f, 10,
                            380 * std::min(gauge, 80.0f) * 0.01f};
     gaugeDisplayRect[1] = {165,
                            126 - 380 * (std::max(gauge, 80.0f) - 80.0f) * 0.01f,
                            10, 380 * (std::max(gauge, 80.0f) - 80.0f) * 0.01f};
-  } else if (chart->type == bms::Chart::Type::Dual) {
+  } else if (chart.type() == bms::Chart::Type::Dual) {
     gaugeDisplayRect[0] = {325, 430 - 380 * std::min(gauge, 80.0f) * 0.01f, 10,
                            380 * std::min(gauge, 80.0f) * 0.01f};
     gaugeDisplayRect[1] = {325,
@@ -136,7 +136,7 @@ void PlayScene::init() {
 
 void PlayScene::draw() {
   float currentTime = ((float)SDL_GetTicks() - (float)timer) * 0.001f;
-  float currentPos = chart->time2pos(currentTime);
+  float currentPos = chart.get_pos_from_time(currentTime);
 
   SDL_SetRenderDrawColor(app().renderer(), 0x80, 0x80, 0xff, 0x80);
   if (pressed[{1, 6}]) {
@@ -171,7 +171,7 @@ void PlayScene::draw() {
     SDL_FRect rect = {135, 0, 20, 480};
     SDL_RenderFillRect(app().renderer(), &rect);
   }
-  if (chart->type == bms::Chart::Type::Dual) {
+  if (chart.type() == bms::Chart::Type::Dual) {
     if (pressed[{2, 1}]) {
       SDL_FRect rect = {160, 0, 20, 480};
       SDL_RenderFillRect(app().renderer(), &rect);
@@ -217,7 +217,7 @@ void PlayScene::draw() {
   SDL_RenderLine(app().renderer(), 120, 0, 120, 480);
   SDL_RenderLine(app().renderer(), 135, 0, 135, 480);
   SDL_RenderLine(app().renderer(), 155, 0, 155, 480);
-  if (chart->type == bms::Chart::Type::Dual) {
+  if (chart.type() == bms::Chart::Type::Dual) {
     SDL_FRect partition = {155, 0, 5, 480};
     SDL_RenderFillRect(app().renderer(), &partition);
     SDL_RenderLine(app().renderer(), 160, 0, 160, 480);
@@ -232,11 +232,11 @@ void PlayScene::draw() {
   }
 
   for (int i = 0; i < 1000; i++) {
-    float pos = chart->frac2pos(i);
+    float pos = chart.get_pos_from_frac(i);
     float posDiff = pos - currentPos;
     SDL_RenderLine(app().renderer(), 0, 480 * (1 - posDiff * speed * 0.25f),
                    155, 480 * (1 - posDiff * speed * 0.25f));
-    if (chart->type == bms::Chart::Type::Dual) {
+    if (chart.type() == bms::Chart::Type::Dual) {
       SDL_RenderLine(app().renderer(), 160, 480 * (1 - posDiff * speed * 0.25f),
                      315, 480 * (1 - posDiff * speed * 0.25f));
     }
@@ -249,15 +249,15 @@ void PlayScene::draw() {
     }
     empty = false;
 
-    if (obj.type == bms::Obj::Type::NOTE) {
-      float posDiff = obj.pos - currentPos;
+    if (obj.type() == bms::Obj::Type::NOTE) {
+      float posDiff = obj.pos() - currentPos;
       SDL_Rect srcRect;
       SDL_FRect dstRect;
       dstRect.y = 480 * (1 - posDiff * speed * 0.25f) - 5;
       dstRect.h = 5;
-      switch (obj.note.player) {
+      switch (obj.note().player) {
       case 1:
-        switch (obj.note.line) {
+        switch (obj.note().line) {
         case 6:
           SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x00, 0x00, 0xff);
           dstRect.w = 30;
@@ -301,7 +301,7 @@ void PlayScene::draw() {
         }
         break;
       case 2:
-        switch (obj.note.line) {
+        switch (obj.note().line) {
         case 6:
           SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x00, 0x00, 0xff);
           dstRect.w = 30;
@@ -345,28 +345,28 @@ void PlayScene::draw() {
         }
         break;
       }
-      if (obj.note.end) {
+      if (obj.note().end) {
         const bms::Obj &note = obj;
         const bms::Obj &unt = *std::find_if(
             objs.crbegin(), objs.crend(), [&note](const bms::Obj &a) {
-              return a.type == bms::Obj::Type::NOTE &&
-                     a.note.player == note.note.player &&
-                     a.note.line == note.note.line && a.pos < note.pos;
+              return a.type() == bms::Obj::Type::NOTE &&
+                     a.note().player == note.note().player &&
+                     a.note().line == note.note().line && a.pos() < note.pos();
             });
-        dstRect.h = (obj.pos - unt.pos) * speed * 0.25f * 480;
+        dstRect.h = (obj.pos() - unt.pos()) * speed * 0.25f * 480;
         dstRect.x += 5;
         dstRect.w -= 10;
       }
       SDL_RenderFillRect(app().renderer(), &dstRect);
-    } else if (obj.type == bms::Obj::Type::BOMB) {
-      float posDiff = obj.pos - currentPos;
+    } else if (obj.type() == bms::Obj::Type::BOMB) {
+      float posDiff = obj.pos() - currentPos;
       SDL_FRect dstRect;
       dstRect.y = 480 * (1 - posDiff * speed * 0.25f) - 5;
       dstRect.h = 5;
       SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x80, 0x80, 0xff);
-      switch (obj.note.player) {
+      switch (obj.note().player) {
       case 1:
-        switch (obj.note.line) {
+        switch (obj.note().line) {
         case 6:
           dstRect.w = 30;
           dstRect.x = 0;
@@ -402,7 +402,7 @@ void PlayScene::draw() {
         }
         break;
       case 2:
-        switch (obj.note.line) {
+        switch (obj.note().line) {
         case 6:
           dstRect.w = 30;
           dstRect.x = 285;
@@ -441,74 +441,74 @@ void PlayScene::draw() {
       SDL_RenderFillRect(app().renderer(), &dstRect);
     }
 
-    if (obj.time > currentTime) {
+    if (obj.time() > currentTime) {
       continue;
     }
-    switch (obj.type) {
+    switch (obj.type()) {
     case bms::Obj::Type::BGM:
-      audio::playAudio(obj.bgm.key);
+      audio::playAudio(obj.bgm().key);
       obj.executed = true;
       break;
     case bms::Obj::Type::NOTE:
       if (automatic) {
-        if (!obj.note.end) {
-          keydown(obj.note.player, obj.note.line);
+        if (!obj.note().end) {
+          keydown(obj.note().player, obj.note().line);
           std::vector<Obj>::iterator iter =
               std::find_if(objs.begin(), objs.end(), [&obj](const Obj &a) {
-                return a.type == bms::Obj::Type::NOTE &&
-                       a.note.player == obj.note.player &&
-                       a.note.line == obj.note.line && a.pos > obj.pos &&
-                       !a.executed;
+                return a.type() == bms::Obj::Type::NOTE &&
+                       a.note().player == obj.note().player &&
+                       a.note().line == obj.note().line &&
+                       a.pos() > obj.pos() && !a.executed;
               });
-          if (iter == objs.end() || !iter->note.end) {
+          if (iter == objs.end() || !iter->note().end) {
             float a = 0.1f;
             if (iter != objs.end()) {
-              a = std::min(a, (iter->time - obj.time) / 2.0f);
+              a = std::min(a, (iter->time() - obj.time()) / 2.0f);
             }
             keyupList.push_back(
-                {currentTime + a, {obj.note.player, obj.note.line}});
+                {currentTime + a, {obj.note().player, obj.note().line}});
           }
         } else {
-          keyup(obj.note.player, obj.note.line);
+          keyup(obj.note().player, obj.note().line);
         }
       }
-      if (!obj.note.end) {
-        if (currentTime - obj.time > judgeLine[chart->rank][3]) {
+      if (!obj.note().end) {
+        if (currentTime - obj.time() > judgeLine[chart.rank()][3]) {
           judge(JudgeType::POOR);
           obj.executed = true;
           std::vector<Obj>::iterator iter =
               std::find_if(objs.begin(), objs.end(), [&obj](const Obj &a) {
-                return a.type == bms::Obj::Type::NOTE &&
-                       a.note.player == obj.note.player &&
-                       a.note.line == obj.note.line && a.pos > obj.pos &&
-                       !a.executed;
+                return a.type() == bms::Obj::Type::NOTE &&
+                       a.note().player == obj.note().player &&
+                       a.note().line == obj.note().line &&
+                       a.pos() > obj.pos() && !a.executed;
               });
-          if (iter != objs.end() && iter->note.end) {
+          if (iter != objs.end() && iter->note().end) {
             iter->executed = true;
           }
         }
       } else {
-        if (suspendedJudge.find({obj.note.player, obj.note.line}) !=
+        if (suspendedJudge.find({obj.note().player, obj.note().line}) !=
                 suspendedJudge.end() &&
-            suspendedJudge[{obj.note.player, obj.note.line}] !=
+            suspendedJudge[{obj.note().player, obj.note().line}] !=
                 JudgeType::NONE) {
-          judge(suspendedJudge[{obj.note.player, obj.note.line}]);
+          judge(suspendedJudge[{obj.note().player, obj.note().line}]);
         }
         obj.executed = true;
       }
       break;
     case bms::Obj::Type::BMP:
-      if (obj.bmp.layer >= 0) {
-        bgas[obj.bmp.layer] = obj.bmp.key;
-        bgaStarted[obj.bmp.layer] = obj.time;
+      if (obj.bmp().layer >= 0) {
+        bgas[obj.bmp().layer] = obj.bmp().key;
+        bgaStarted[obj.bmp().layer] = obj.time();
       } else {
-        bgas[2] = obj.bmp.key;
-        bgaStarted[2] = obj.time;
+        bgas[2] = obj.bmp().key;
+        bgaStarted[2] = obj.time();
       }
       obj.executed = true;
       break;
     case bms::Obj::Type::BOMB:
-      if (currentTime - obj.time > judgeLine[chart->rank][2]) {
+      if (currentTime - obj.time() > judgeLine[chart.rank()][2]) {
         obj.executed = true;
       }
     case bms::Obj::Type::INVISIBLE:
@@ -531,31 +531,33 @@ void PlayScene::draw() {
   }
 
   size_t prevSectorIdx = sectorIdx;
-  while (sectorIdx + 1 < chart->sectors.size() &&
-         (chart->sectors[sectorIdx + 1].time < currentTime ||
-          chart->sectors[sectorIdx + 1].inclusive &&
-              chart->sectors[sectorIdx + 1].time == currentTime)) {
+  while (sectorIdx + 1 < chart.sectors().size() &&
+         (chart.sectors()[sectorIdx + 1].time() < currentTime ||
+          chart.sectors()[sectorIdx + 1].is_inclusive() &&
+              chart.sectors()[sectorIdx + 1].time() == currentTime)) {
     sectorIdx++;
   }
   if (sectorIdx != prevSectorIdx) {
     SDL_DestroyTexture(bpmDisplay);
-    if (chart->sectors[sectorIdx].bpm > 0) {
+    if (chart.sectors()[sectorIdx].bpm() > 0) {
       bpmDisplay = font::renderText(
           app().renderer(),
-          std::to_string((int)chart->sectors[sectorIdx].bpm).substr(0, 3), 20);
+          std::to_string((int)chart.sectors()[sectorIdx].bpm()).substr(0, 3),
+          20);
     } else if (sectorIdx > 0) {
       bpmDisplay = font::renderText(
           app().renderer(),
-          std::to_string((int)chart->sectors[sectorIdx - 1].bpm).substr(0, 3),
+          std::to_string((int)chart.sectors()[sectorIdx - 1].bpm())
+              .substr(0, 3),
           20);
     } else {
       bpmDisplay = font::renderText(app().renderer(), "0", 20);
     }
-    if (chart->type == bms::Chart::Type::Single) {
+    if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
       SDL_GetTextureSize(bpmDisplay, &w, &h);
       bpmDisplayRect = {400 - w / h * 10, 450, w / h * 20, 20};
-    } else if (chart->type == bms::Chart::Type::Dual) {
+    } else if (chart.type() == bms::Chart::Type::Dual) {
       float w, h;
       SDL_GetTextureSize(bpmDisplay, &w, &h);
       bpmDisplayRect = {480 - w / h * 10, 450, w / h * 20, 20};
@@ -565,7 +567,7 @@ void PlayScene::draw() {
   if (judgeDisplay) {
     SDL_RenderTexture(app().renderer(), judgeDisplay, NULL,
                       &judgeDisplayRect[0]);
-    if (chart->type == bms::Chart::Type::Dual) {
+    if (chart.type() == bms::Chart::Type::Dual) {
       SDL_RenderTexture(app().renderer(), judgeDisplay, NULL,
                         &judgeDisplayRect[1]);
     }
@@ -619,7 +621,7 @@ void PlayScene::draw() {
 
 void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
   if (!key.repeat && !automatic) {
-    if (chart->type == bms::Chart::Type::Single) {
+    if (chart.type() == bms::Chart::Type::Single) {
       if (key.key == keys::getKey(keys::KeysType::S_SU) ||
           key.key == keys::getKey(keys::KeysType::S_SD)) {
         keydown(1, 6);
@@ -645,7 +647,7 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
       if (key.key == keys::getKey(keys::KeysType::S_9)) {
         keydown(1, 9);
       }
-    } else if (chart->type == bms::Chart::Type::Dual) {
+    } else if (chart.type() == bms::Chart::Type::Dual) {
       if (key.key == keys::getKey(keys::KeysType::D1_SU) ||
           key.key == keys::getKey(keys::KeysType::D1_SD)) {
         keydown(1, 6);
@@ -707,11 +709,11 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
                                         std::to_string(speed * 10 / 4 % 10) +
                                         std::to_string(speed * 100 / 4 % 10),
                                     20);
-    if (chart->type == bms::Chart::Type::Single) {
+    if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
       speedDisplayRect = {160, 460, w / h * 20, 20};
-    } else if (chart->type == bms::Chart::Type::Dual) {
+    } else if (chart.type() == bms::Chart::Type::Dual) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
       speedDisplayRect = {320, 460, w / h * 20, 20};
@@ -725,11 +727,11 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
                                         std::to_string(speed * 10 / 4 % 10) +
                                         std::to_string(speed * 100 / 4 % 10),
                                     20);
-    if (chart->type == bms::Chart::Type::Single) {
+    if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
       speedDisplayRect = {160, 460, w / h * 20, 20};
-    } else if (chart->type == bms::Chart::Type::Dual) {
+    } else if (chart.type() == bms::Chart::Type::Dual) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
       speedDisplayRect = {320, 460, w / h * 20, 20};
@@ -743,7 +745,7 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
 
 void PlayScene::onkeyup(const SDL_KeyboardEvent &key) {
   if (!automatic) {
-    if (chart->type == bms::Chart::Type::Single) {
+    if (chart.type() == bms::Chart::Type::Single) {
       if (key.key == keys::getKey(keys::KeysType::S_SU) ||
           key.key == keys::getKey(keys::KeysType::S_SD)) {
         keyup(1, 6);
@@ -769,7 +771,7 @@ void PlayScene::onkeyup(const SDL_KeyboardEvent &key) {
       if (key.key == keys::getKey(keys::KeysType::S_9)) {
         keyup(1, 9);
       }
-    } else if (chart->type == bms::Chart::Type::Dual) {
+    } else if (chart.type() == bms::Chart::Type::Dual) {
       if (key.key == keys::getKey(keys::KeysType::D1_SU) ||
           key.key == keys::getKey(keys::KeysType::D1_SD)) {
         keyup(1, 6);
@@ -828,51 +830,57 @@ void PlayScene::keydown(int player, int line) {
   pressed[{player, line}] = true;
   std::vector<Obj>::iterator iter =
       std::find_if(objs.begin(), objs.end(), [player, line](const Obj &a) {
-        return a.type == bms::Obj::Type::NOTE && a.note.player == player &&
-               a.note.line == line && !a.note.end && !a.executed;
+        return a.type() == bms::Obj::Type::NOTE && a.note().player == player &&
+               a.note().line == line && !a.note().end && !a.executed;
       });
   float currentTime = ((float)SDL_GetTicks() - (float)timer) * 0.001f;
   if (iter != objs.end()) {
     Obj &note = *iter;
     JudgeType j = JudgeType::NONE;
-    if (std::abs(note.time - currentTime) < judgeLine[chart->rank][0]) {
+    if (std::abs(note.time() - currentTime) < judgeLine[chart.rank()][0]) {
       j = JudgeType::JUST;
       note.executed = true;
-    } else if (std::abs(note.time - currentTime) < judgeLine[chart->rank][1]) {
+    } else if (std::abs(note.time() - currentTime) <
+               judgeLine[chart.rank()][1]) {
       j = JudgeType::GREAT;
       note.executed = true;
-    } else if (std::abs(note.time - currentTime) < judgeLine[chart->rank][2]) {
+    } else if (std::abs(note.time() - currentTime) <
+               judgeLine[chart.rank()][2]) {
       j = JudgeType::GOOD;
       note.executed = true;
-    } else if (std::abs(note.time - currentTime) < judgeLine[chart->rank][3]) {
+    } else if (std::abs(note.time() - currentTime) <
+               judgeLine[chart.rank()][3]) {
       j = JudgeType::BAD;
       note.executed = true;
-    } else if (std::abs(note.time - currentTime) < judgeLine[chart->rank][4]) {
+    } else if (std::abs(note.time() - currentTime) <
+               judgeLine[chart.rank()][4]) {
       j = JudgeType::GPOOR;
     }
     if (j != JudgeType::NONE) {
       std::vector<Obj>::iterator next =
           std::find_if(iter + 1, objs.end(), [player, line](const Obj &a) {
-            return a.type == bms::Obj::Type::NOTE && a.note.player == player &&
-                   a.note.line == line && !a.executed;
+            return a.type() == bms::Obj::Type::NOTE &&
+                   a.note().player == player && a.note().line == line &&
+                   !a.executed;
           });
-      if (next != objs.end() && next->note.end) {
+      if (next != objs.end() && next->note().end) {
         suspendedJudge[{player, line}] = j;
       } else {
         judge(j);
       }
     }
     if (note.executed) {
-      audio::playAudio(note.note.key);
+      audio::playAudio(note.note().key);
     } else {
       iter =
           std::find_if(objs.begin(), objs.end(), [player, line](const Obj &a) {
-            return a.type == bms::Obj::Type::BOMB && a.misc.player == player &&
-                   a.misc.line == line && !a.executed;
+            return a.type() == bms::Obj::Type::BOMB &&
+                   a.misc().player == player && a.misc().line == line &&
+                   !a.executed;
           });
       if (iter != objs.end()) {
         Obj &bomb = *iter;
-        if (std::abs(note.time - currentTime) < judgeLine[chart->rank][2]) {
+        if (std::abs(note.time() - currentTime) < judgeLine[chart.rank()][2]) {
           bomb.executed = true;
         } else {
           goto none;
@@ -881,19 +889,19 @@ void PlayScene::keydown(int player, int line) {
       none:
         std::vector<Obj>::reverse_iterator riter = std::find_if(
             objs.rbegin(), objs.rend(), [player, line](const Obj &a) {
-              return (a.type == bms::Obj::Type::NOTE &&
-                          a.note.player == player && a.note.line == line ||
-                      a.type == bms::Obj::Type::INVISIBLE &&
-                          a.misc.player == player && a.misc.line == line) &&
+              return (a.type() == bms::Obj::Type::NOTE &&
+                          a.note().player == player && a.note().line == line ||
+                      a.type() == bms::Obj::Type::INVISIBLE &&
+                          a.misc().player == player && a.misc().line == line) &&
                      a.executed;
             });
         if (riter != objs.rend()) {
-          switch (riter->type) {
+          switch (riter->type()) {
           case bms::Obj::Type::NOTE:
-            audio::playAudio(riter->note.key);
+            audio::playAudio(riter->note().key);
             break;
           case bms::Obj::Type::INVISIBLE:
-            audio::playAudio(riter->misc.key);
+            audio::playAudio(riter->misc().key);
             break;
           default:
             break;
@@ -908,27 +916,27 @@ void PlayScene::keyup(int player, int line) {
   pressed[{player, line}] = false;
   std::vector<Obj>::iterator iter =
       std::find_if(objs.begin(), objs.end(), [&player, &line](const Obj &a) {
-        return a.type == bms::Obj::Type::NOTE && a.note.player == player &&
-               a.note.line == line && !a.executed;
+        return a.type() == bms::Obj::Type::NOTE && a.note().player == player &&
+               a.note().line == line && !a.executed;
       });
   float currentTime = ((float)SDL_GetTicks() - (float)timer) * 0.001f;
-  if (iter != objs.end() && iter->note.end) {
+  if (iter != objs.end() && iter->note().end) {
     Obj &note = *iter;
-    if (note.time - currentTime > judgeLine[chart->rank][2]) {
+    if (note.time() - currentTime > judgeLine[chart.rank()][2]) {
       judge(JudgeType::POOR);
       std::vector<Obj>::reverse_iterator start =
           std::find_if(objs.rbegin(), objs.rend(), [&note](const Obj &a) {
-            return a.type == bms::Obj::Type::NOTE &&
-                   a.note.player == note.note.player &&
-                   a.note.line == note.note.line && a.time < note.time;
+            return a.type() == bms::Obj::Type::NOTE &&
+                   a.note().player == note.note().player &&
+                   a.note().line == note.note().line && a.time() < note.time();
           });
       if (start != objs.rend())
-        audio::stopAudio(start->note.key);
-    } else if (suspendedJudge.find({note.note.player, note.note.line}) !=
+        audio::stopAudio(start->note().key);
+    } else if (suspendedJudge.find({note.note().player, note.note().line}) !=
                    suspendedJudge.end() &&
-               suspendedJudge[{note.note.player, note.note.line}] !=
+               suspendedJudge[{note.note().player, note.note().line}] !=
                    JudgeType::NONE) {
-      judge(suspendedJudge[{note.note.player, note.note.line}]);
+      judge(suspendedJudge[{note.note().player, note.note().line}]);
     }
     note.executed = true;
   }
@@ -943,7 +951,7 @@ void PlayScene::judge(JudgeType j) {
   switch (j) {
   case JudgeType::JUST:
     combo++;
-    gauge = std::min(gauge + chart->total / noteCnt, 100.0f);
+    gauge = std::min(gauge + chart.total() / noteCnt, 100.0f);
     judgeDisplay = font::renderText(app().renderer(),
                                     "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xcc, 0xcc, 0xcc);
@@ -951,7 +959,7 @@ void PlayScene::judge(JudgeType j) {
     break;
   case JudgeType::GREAT:
     combo++;
-    gauge = std::min(gauge + chart->total / noteCnt, 100.0f);
+    gauge = std::min(gauge + chart.total() / noteCnt, 100.0f);
     judgeDisplay = font::renderText(app().renderer(),
                                     "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xff, 0xd7, 0x00);
@@ -959,7 +967,7 @@ void PlayScene::judge(JudgeType j) {
     break;
   case JudgeType::GOOD:
     combo++;
-    gauge = std::min(gauge + chart->total / noteCnt * 0.5f, 100.0f);
+    gauge = std::min(gauge + chart.total() / noteCnt * 0.5f, 100.0f);
     judgeDisplay =
         font::renderText(app().renderer(), "GOOD " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xad, 0xff, 0x2f);
@@ -992,18 +1000,18 @@ void PlayScene::judge(JudgeType j) {
   float w, h;
   SDL_GetTextureSize(judgeDisplay, &w, &h);
   judgeDisplayRect[0] = {77.5f - w / h * 20, 335, w / h * 40, 40};
-  if (chart->type == bms::Chart::Type::Dual) {
+  if (chart.type() == bms::Chart::Type::Dual) {
     judgeDisplayRect[1] = {237.5f - (float)w / h * 20, 335, (float)w / h * 40,
                            40};
   }
 
-  if (chart->type == bms::Chart::Type::Single) {
+  if (chart.type() == bms::Chart::Type::Single) {
     gaugeDisplayRect[0] = {165, 430 - 380 * std::min(gauge, 80.0f) * 0.01f, 10,
                            380 * std::min(gauge, 80.0f) * 0.01f};
     gaugeDisplayRect[1] = {165,
                            126 - 380 * (std::max(gauge, 80.0f) - 80.0f) * 0.01f,
                            10, 380 * (std::max(gauge, 80.0f) - 80.0f) * 0.01f};
-  } else if (chart->type == bms::Chart::Type::Dual) {
+  } else if (chart.type() == bms::Chart::Type::Dual) {
     gaugeDisplayRect[0] = {325, 430 - 380 * std::min(gauge, 80.0f) * 0.01f, 10,
                            380 * std::min(gauge, 80.0f) * 0.01f};
     gaugeDisplayRect[1] = {325,

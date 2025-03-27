@@ -7,7 +7,7 @@
 namespace rl {
 class PlayScene : public Scene {
 public:
-  PlayScene(App &app, bms::Chart *chart, bool automatic = false);
+  PlayScene(App &app, const bms::Chart &chart, bool automatic = false);
 
   ~PlayScene() override;
 
@@ -22,7 +22,7 @@ private:
     bool executed;
     Obj(const bms::Obj &obj) : bms::Obj(obj), executed(false) {}
   };
-  bms::Chart *chart;
+  bms::Chart chart;
   std::vector<Obj> objs;
   bool automatic;
   Uint32 timer;

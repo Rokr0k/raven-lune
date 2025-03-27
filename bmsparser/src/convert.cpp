@@ -2,7 +2,7 @@
 #include <bmsparser/convert.hpp>
 #include <cstdint>
 
-std::string bms::sjis_to_utf8(const std::string &input) {
+std::string bms::sjis_to_utf8(std::string_view input) {
   std::string output(3 * input.length(), ' ');
   size_t indexInput = 0, indexOutput = 0;
 

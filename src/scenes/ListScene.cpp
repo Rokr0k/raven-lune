@@ -165,38 +165,38 @@ void ListScene::onload() {
   font::loadSize(60);
   font::loadSize(40);
   font::loadSize(20);
-  for (const bms::Chart *chart : file.charts()) {
+  for (const bms::Chart &chart : file.charts()) {
     info_t info = {};
     float w, h;
-    info.genre =
-        font::renderText(app().renderer(), bms::sjis_to_utf8(chart->genre), 40);
+    info.genre = font::renderText(app().renderer(),
+                                  bms::sjis_to_utf8(chart.genre()), 40);
     SDL_GetTextureSize(info.genre, &w, &h);
     info.genreRect = {20, 20, std::min(w / h * 40, 600.0f), 40};
-    info.title =
-        font::renderText(app().renderer(), bms::sjis_to_utf8(chart->title), 60);
+    info.title = font::renderText(app().renderer(),
+                                  bms::sjis_to_utf8(chart.title()), 60);
     SDL_GetTextureSize(info.title, &w, &h);
     info.titleRect = {20, 60, std::min(w / h * 60, 600.0f), 60};
     info.subtitle = font::renderText(app().renderer(),
-                                     bms::sjis_to_utf8(chart->subtitle), 40);
+                                     bms::sjis_to_utf8(chart.subtitle()), 40);
     SDL_GetTextureSize(info.subtitle, &w, &h);
     info.subtitleRect = {20, 120, std::min(w / h * 40, 600.0f), 40};
     info.artist = font::renderText(app().renderer(),
-                                   bms::sjis_to_utf8(chart->artist), 40);
+                                   bms::sjis_to_utf8(chart.artist()), 40);
     SDL_GetTextureSize(info.artist, &w, &h);
     info.artistRect = {20, 160, std::min(w / h * 40, 600.0f), 40};
     info.level = font::renderText(app().renderer(),
-                                  std::to_string(chart->playLevel), 60);
+                                  std::to_string(chart.playLevel()), 60);
     SDL_GetTextureSize(info.level, &w, &h);
     info.levelRect = {20, 200, std::min(w / h * 60, 600.0f), 60};
-    info.banner = image::load_image(app().renderer(), chart->banner);
+    info.banner = image::load_image(app().renderer(), chart.banner());
     info.bannerRect = {0, 480 - 1024.0f / 6, 640, 1024.0f / 6};
-    info.stagefile = image::load_image(app().renderer(), chart->stagefile);
+    info.stagefile = image::load_image(app().renderer(), chart.stagefile());
     info.stagefileRect = {0, 0, 640, 480};
-    info.filename = font::renderText(app().renderer(), chart->filename, 20);
+    info.filename = font::renderText(app().renderer(), chart.filename(), 20);
     SDL_GetTextureSize(info.filename, &w, &h);
     info.filenameRect = {0, 460 - 1024.0f / 6, std::min(w / h * 20, 640.0f),
                          20};
-    switch (chart->difficulty) {
+    switch (chart.difficulty()) {
     case 0:
       SDL_SetTextureColorMod(info.level, 0x80, 0xff, 0x80);
       break;

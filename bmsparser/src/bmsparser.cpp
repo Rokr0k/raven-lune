@@ -7,73 +7,112 @@
 
 using namespace bms;
 
-static bool file_check(const std::string &file);
-
-static Obj create_bgm(float fraction, int key);
-static Obj create_bmp(float fraction, int key, int layer);
-static Obj create_note(float fraction, int player, int line, int key, bool end);
-static Obj create_inv(float fraction, int player, int line, int key);
-static Obj create_bomb(float fraction, int player, int line, int damage);
-
-Chart::Chart() {
-  this->type = Type::Single;
-  this->filename = "";
-  this->genre = "";
-  this->title = "";
-  this->artist = "";
-  this->subtitle = "";
-  this->stagefile = "";
-  this->banner = "";
-  this->playLevel = 0;
-  this->difficulty = 2;
-  this->total = 160;
-  this->rank = 2;
-  this->wavs = new std::string[1296];
-  this->bmps = new std::string[1296];
-  this->signatures = new float[1000];
+Chart::Chart()
+    : m_type(Type::Single), m_playLevel(0), m_difficulty(2), m_total(160),
+      m_rank(2) {
+  m_wavs = new std::string[1296];
+  m_bmps = new std::string[1296];
+  m_signatures = new float[1000];
   for (int i = 0; i < 1000; i++) {
-    this->signatures[i] = 1;
+    m_signatures[i] = 1;
   }
-  this->sectors.push_back(Sector(0, 0, 130, true));
+  m_sectors.emplace_back(0, 0, 130, true);
 }
 
-Chart::Chart(const Chart &chart) {
-  this->type = chart.type;
-  this->filename = chart.filename;
-  this->genre = chart.genre;
-  this->title = chart.title;
-  this->artist = chart.artist;
-  this->subtitle = chart.subtitle;
-  this->stagefile = chart.stagefile;
-  this->banner = chart.banner;
-  this->playLevel = chart.playLevel;
-  this->difficulty = chart.difficulty;
-  this->total = chart.total;
-  this->rank = chart.rank;
-  this->wavs = new std::string[1296];
-  this->bmps = new std::string[1296];
+Chart::Chart(const Chart &rhs)
+    : m_type(rhs.m_type), m_filename(rhs.m_filename), m_genre(rhs.m_genre),
+      m_title(rhs.m_title), m_artist(rhs.m_artist), m_subtitle(rhs.m_subtitle),
+      m_stagefile(rhs.m_stagefile), m_banner(rhs.m_banner),
+      m_playLevel(rhs.m_playLevel), m_difficulty(rhs.m_difficulty),
+      m_total(rhs.m_total), m_rank(rhs.m_rank), m_objs(rhs.m_objs),
+      m_sectors(rhs.m_sectors) {
+  m_wavs = new std::string[1296];
+  m_bmps = new std::string[1296];
   for (int i = 0; i < 1296; i++) {
-    this->wavs[i] = chart.wavs[i];
-    this->bmps[i] = chart.bmps[i];
+    m_wavs[i] = rhs.m_wavs[i];
+    m_bmps[i] = rhs.m_bmps[i];
   }
-  this->signatures = new float[1000];
+  m_signatures = new float[1000];
   for (int i = 0; i < 1000; i++) {
-    this->signatures[i] = chart.signatures[i];
+    m_signatures[i] = rhs.m_signatures[i];
   }
-  this->objs.assign(chart.objs.begin(), chart.objs.end());
-  this->sectors.assign(chart.sectors.begin(), chart.sectors.end());
+}
+
+Chart &Chart::operator=(const Chart &rhs) {
+  m_type = rhs.m_type;
+  m_filename = rhs.m_filename;
+  m_genre = rhs.m_genre;
+  m_title = rhs.m_title;
+  m_artist = rhs.m_artist;
+  m_subtitle = rhs.m_subtitle;
+  m_stagefile = rhs.m_stagefile;
+  m_banner = rhs.m_banner;
+  m_playLevel = rhs.m_playLevel;
+  m_difficulty = rhs.m_difficulty;
+  m_total = rhs.m_total;
+  m_rank = rhs.m_rank;
+  m_objs = rhs.m_objs;
+  m_sectors = rhs.m_sectors;
+
+  m_wavs = new std::string[1296];
+  m_bmps = new std::string[1296];
+  for (int i = 0; i < 1296; i++) {
+    m_wavs[i] = rhs.m_wavs[i];
+    m_bmps[i] = rhs.m_bmps[i];
+  }
+  m_signatures = new float[1000];
+  for (int i = 0; i < 1000; i++) {
+    m_signatures[i] = rhs.m_signatures[i];
+  }
+
+  return *this;
+}
+
+Chart::Chart(Chart &&rhs) noexcept
+    : m_type(rhs.m_type), m_filename(std::move(rhs.m_filename)),
+      m_genre(std::move(rhs.m_genre)), m_title(std::move(rhs.m_title)),
+      m_artist(std::move(rhs.m_artist)), m_subtitle(std::move(rhs.m_subtitle)),
+      m_stagefile(std::move(rhs.m_stagefile)),
+      m_banner(std::move(rhs.m_banner)), m_playLevel(rhs.m_playLevel),
+      m_difficulty(rhs.m_difficulty), m_total(rhs.m_total), m_rank(rhs.m_rank),
+      m_wavs(rhs.m_wavs), m_bmps(rhs.m_bmps), m_signatures(rhs.m_signatures),
+      m_objs(std::move(rhs.m_objs)), m_sectors(std::move(rhs.m_sectors)) {
+  rhs.m_wavs = nullptr;
+  rhs.m_bmps = nullptr;
+  rhs.m_signatures = nullptr;
+}
+
+Chart &Chart::operator=(Chart &&rhs) noexcept {
+  m_type = rhs.m_type;
+  m_filename = std::move(rhs.m_filename);
+  m_genre = std::move(rhs.m_genre);
+  m_title = std::move(rhs.m_title);
+  m_artist = std::move(rhs.m_artist);
+  m_subtitle = std::move(rhs.m_subtitle);
+  m_stagefile = std::move(rhs.m_stagefile);
+  m_banner = std::move(rhs.m_banner);
+  m_playLevel = rhs.m_playLevel;
+  m_difficulty = rhs.m_difficulty;
+  m_total = rhs.m_total;
+  m_rank = rhs.m_rank;
+  m_objs = std::move(rhs.m_objs);
+  m_sectors = std::move(rhs.m_sectors);
+
+  std::swap(m_wavs, rhs.m_wavs);
+  std::swap(m_bmps, rhs.m_bmps);
+  std::swap(m_signatures, rhs.m_signatures);
+
+  return *this;
 }
 
 Chart::~Chart() {
-  delete[] this->wavs;
-  delete[] this->bmps;
-  delete[] this->signatures;
+  delete[] m_wavs;
+  delete[] m_bmps;
+  delete[] m_signatures;
 }
 
-Chart *bms::parseBMS(const std::string &file) {
-  Chart *chart = new Chart;
-
-  chart->filename = file;
+void Chart::parse_bms(const std::string &file) {
+  m_filename = file;
 
   std::string parent = file.substr(0, file.find_last_of("/\\") + 1);
 
@@ -131,51 +170,50 @@ Chart *bms::parseBMS(const std::string &file) {
       }
 
       if (header == "GENRE") {
-        chart->genre = data;
+        m_genre = data;
       } else if (header == "TITLE") {
-        chart->title = data;
+        m_title = data;
         const std::vector<std::pair<char, char>> brackets = {
             {'[', ']'}, {'{', '}'}, {'(', ')'}, {'<', '>'}, {'-', '-'},
         };
         for (const std::pair<char, char> &bracket : brackets) {
-          size_t begin = chart->title.find_first_of(bracket.first);
-          size_t end = chart->title.find_last_of(bracket.second);
+          size_t begin = m_title.find_first_of(bracket.first);
+          size_t end = m_title.find_last_of(bracket.second);
           if (begin != std::string::npos && end != std::string::npos &&
               begin < end) {
-            chart->subtitle =
-                "[" + chart->title.substr(begin + 1, end - begin - 1) + "]";
-            chart->title = chart->title.substr(0, begin);
+            m_subtitle = "[" + m_title.substr(begin + 1, end - begin - 1) + "]";
+            m_title = m_title.substr(0, begin);
             break;
           }
         }
       } else if (header == "ARTIST") {
-        chart->artist = data;
+        m_artist = data;
       } else if (header == "SUBTITLE") {
-        chart->subtitle = data;
+        m_subtitle = data;
       } else if (header == "SUBARTIST") {
-        chart->subartist = data;
+        m_subartist = data;
       } else if (header == "STAGEFILE") {
-        chart->stagefile = parent + data;
+        m_stagefile = parent + data;
       } else if (header == "BANNER") {
-        chart->banner = parent + data;
+        m_banner = parent + data;
       } else if (header == "PLAYLEVEL") {
-        chart->playLevel = std::stoi(data);
+        m_playLevel = std::stoi(data);
       } else if (header == "DIFFICULTY") {
-        chart->difficulty = std::stoi(data);
+        m_difficulty = std::stoi(data);
       } else if (header == "TOTAL") {
-        chart->total = std::stof(data);
+        m_total = std::stof(data);
       } else if (header == "RANK") {
-        chart->rank = std::stoi(data);
+        m_rank = std::stoi(data);
       } else if (header.length() == 5 && header.substr(0, 3) == "WAV") {
         int key = std::stoi(header.substr(3, 2), nullptr, 36);
-        chart->wavs[key] = parent + data;
+        m_wavs[key] = parent + data;
       } else if (header.length() == 5 && header.substr(0, 3) == "BMP") {
         int key = std::stoi(header.substr(3, 2), nullptr, 36);
-        chart->bmps[key] = parent + data;
+        m_bmps[key] = parent + data;
       } else if (header == "LNOBJ") {
         lnobj.push_back(std::stoi(data, nullptr, 36));
       } else if (header == "BPM") {
-        chart->sectors[0].bpm = std::stof(data);
+        m_sectors[0] = Sector(0, 0, std::stof(data), true);
       } else if (header.length() == 5 && header.substr(0, 3) == "BPM") {
         int key = std::stoi(header.substr(3, 2), nullptr, 36);
         bpms[key] = std::stof(data);
@@ -191,7 +229,7 @@ Chart *bms::parseBMS(const std::string &file) {
       if (content[5] == ':') {
         int measure = std::stoi(content.substr(0, 3));
         if (content.substr(3, 2) == "02") {
-          chart->signatures[measure] = std::stof(content.substr(6));
+          m_signatures[measure] = std::stof(content.substr(6));
         } else {
           int channel = std::stoi(content.substr(3, 2), nullptr, 36);
           std::string objs = content.substr(6);
@@ -202,37 +240,29 @@ Chart *bms::parseBMS(const std::string &file) {
               float fraction = measure + (float)i / l;
               switch (channel) {
               case 1: // 01
-                chart->objs.push_back(create_bgm(fraction, key));
+                m_objs.emplace_back(fraction, 0, Obj::BGMData{key});
                 break;
               case 3: // 03
-                speedcore.push_back(speedcore_t{
-                    fraction,
-                    speedcore_t::Type::BPM,
-                    (float)std::stoi(objs.substr(i * 2, 2), nullptr, 16),
-                });
+                speedcore.emplace_back(
+                    fraction, speedcore_t::Type::BPM,
+                    (float)std::stoi(objs.substr(i * 2, 2), nullptr, 16));
                 break;
               case 4: // 04
-                chart->objs.push_back(create_bmp(fraction, key, 0));
+                m_objs.emplace_back(fraction, 0, Obj::BMPData{key, 0});
                 break;
               case 6: // 06
-                chart->objs.push_back(create_bmp(fraction, key, -1));
+                m_objs.emplace_back(fraction, 0, Obj::BMPData{key, -1});
                 break;
               case 7: // 07
-                chart->objs.push_back(create_bmp(fraction, key, 1));
+                m_objs.emplace_back(fraction, 0, Obj::BMPData{key, 1});
                 break;
               case 8: // 08
-                speedcore.push_back(speedcore_t{
-                    fraction,
-                    speedcore_t::Type::BPM,
-                    bpms[key],
-                });
+                speedcore.emplace_back(fraction, speedcore_t::Type::BPM,
+                                       bpms[key]);
                 break;
               case 9: // 09
-                speedcore.push_back(speedcore_t{
-                    fraction,
-                    speedcore_t::Type::STP,
-                    stops[key],
-                });
+                speedcore.emplace_back(fraction, speedcore_t::Type::STP,
+                                       stops[key]);
                 break;
               case 37: // 11
               case 38: // 12
@@ -253,12 +283,14 @@ Chart *bms::parseBMS(const std::string &file) {
               case 80: // 28
               case 81: // 29
                 if (std::find(lnobj.begin(), lnobj.end(), key) == lnobj.end()) {
-                  chart->objs.push_back(create_note(fraction, key, channel / 36,
-                                                    channel % 36, false));
+                  m_objs.emplace_back(
+                      fraction, 0,
+                      Obj::NoteData{channel / 36, channel % 36, key, false});
                 } else {
-                  chart->objs.push_back(create_note(fraction, key, channel / 36,
-                                                    channel % 36, true));
-                  chart->objs.push_back(create_bgm(fraction, key));
+                  m_objs.emplace_back(
+                      fraction, 0,
+                      Obj::NoteData{channel / 36, channel % 36, key, true});
+                  m_objs.emplace_back(fraction, 0, Obj::BGMData{key});
                 }
                 break;
               case 109: // 31
@@ -279,8 +311,9 @@ Chart *bms::parseBMS(const std::string &file) {
               case 151: // 47
               case 152: // 48
               case 153: // 49
-                chart->objs.push_back(
-                    create_inv(fraction, key, channel / 36 - 2, channel % 36));
+                m_objs.emplace_back(
+                    Obj(Obj::Type::INVISIBLE, fraction, 0,
+                        Obj::MiscData{channel / 36 - 2, channel % 36, key}));
                 break;
               case 181: // 51
               case 182: // 52
@@ -303,9 +336,10 @@ Chart *bms::parseBMS(const std::string &file) {
                 if (ln.find(channel) == ln.end()) {
                   ln[channel] = false;
                 }
-                chart->objs.push_back(create_note(fraction, key,
-                                                  channel / 36 - 4,
-                                                  channel % 36, ln[channel]));
+                m_objs.emplace_back(fraction, 0,
+                                    Obj::NoteData{channel / 36 - 4,
+                                                  channel % 36, key,
+                                                  ln[channel]});
                 ln[channel] = !ln[channel];
                 break;
               case 469: // D1
@@ -326,8 +360,9 @@ Chart *bms::parseBMS(const std::string &file) {
               case 511: // E7
               case 512: // E8
               case 513: // E9
-                chart->objs.push_back(create_bomb(
-                    fraction, key, channel / 36 - 12, channel % 36));
+                m_objs.emplace_back(
+                    Obj(Obj::Type::BOMB, fraction, 0,
+                        Obj::MiscData{channel / 36 - 12, channel % 36, key}));
                 break;
               }
             }
@@ -344,160 +379,108 @@ Chart *bms::parseBMS(const std::string &file) {
                      return a.fraction < b.fraction;
                    });
   for (speedcore_t &core : speedcore) {
-    const Sector &last = chart->sectors.back();
-    float pos = chart->frac2pos(core.fraction);
+    const Sector &last = m_sectors.back();
+    float pos = get_pos_from_frac(core.fraction);
     float time = last.pos2time(pos);
     switch (core.type) {
     case speedcore_t::Type::BPM:
-      chart->sectors.push_back(Sector(pos, time, core.value, true));
+      m_sectors.push_back(Sector(pos, time, core.value, true));
       break;
     case speedcore_t::Type::STP:
-      chart->sectors.push_back(Sector(pos, time, 0, true));
-      chart->sectors.push_back(
-          Sector(pos, time + last.pos2time(core.value + last.pos) - last.time,
-                 last.bpm, false));
+      m_sectors.push_back(Sector(pos, time, 0, true));
+      m_sectors.push_back(Sector(
+          pos, time + last.pos2time(core.value + last.pos()) - last.time(),
+          last.bpm(), false));
       break;
     }
-  }
-  std::stable_sort(chart->objs.begin(), chart->objs.end(),
-                   [](const Obj &a, const Obj &b) { return a.pos < b.pos; });
-  for (Obj &note : chart->objs) {
-    note.pos = chart->frac2pos(note.pos);
-    note.time = chart->pos2time(note.pos);
   }
 
   delete[] bpms;
   delete[] stops;
 
+  std::stable_sort(
+      m_objs.begin(), m_objs.end(),
+      [](const Obj &a, const Obj &b) { return a.pos() < b.pos(); });
   bool p2 = false;
-  for (const Obj &obj : chart->objs) {
-    switch (obj.type) {
+  for (Obj &obj : m_objs) {
+    float pos = get_pos_from_frac(obj.pos());
+    float time = get_time_from_pos(pos);
+
+    switch (obj.type()) {
+    case Obj::Type::BGM:
+      obj = Obj(pos, time, obj.bgm());
+      break;
+    case Obj::Type::BMP:
+      obj = Obj(pos, time, obj.bmp());
+      break;
     case Obj::Type::NOTE:
-      if (obj.note.player > 1) {
+      if (obj.note().player > 1) {
         p2 = true;
       }
+      obj = Obj(pos, time, obj.note());
       break;
     case Obj::Type::INVISIBLE:
     case Obj::Type::BOMB:
-      if (obj.misc.player > 1) {
+      if (obj.misc().player > 1) {
         p2 = true;
       }
+      obj = Obj(obj.type(), pos, time, obj.misc());
       break;
     }
   }
 
-  if (!p2) {
-    chart->type = Chart::Type::Single;
-  } else {
-    chart->type = Chart::Type::Dual;
-  }
-
-  return chart;
+  m_type = (!p2) ? Chart::Type::Single : Chart::Type::Dual;
 }
 
-static bool file_check(const std::string &file) {
-  std::ifstream stream(file);
-  return stream.good();
-}
-
-float Chart::frac2pos(float frac) const {
+float Chart::get_pos_from_frac(float frac) const {
   int measure = (int)frac;
   float f = frac - measure;
-  float pos = f * this->signatures[measure];
+  float pos = f * m_signatures[measure];
   for (int m = 0; m < measure; m++) {
-    pos += this->signatures[m];
+    pos += m_signatures[m];
   }
   return pos;
 }
 
-float Chart::pos2frac(float pos) const {
+float Chart::get_frac_from_pos(float pos) const {
   int measure = 0;
   while (pos > 0) {
-    pos -= this->signatures[measure++];
+    pos -= m_signatures[measure++];
   }
   while (pos < 0) {
-    pos += this->signatures[--measure];
+    pos += m_signatures[--measure];
   }
-  return measure + pos / this->signatures[measure];
+  return measure + pos / m_signatures[measure];
 }
 
-float Chart::pos2time(float pos) const {
+float Chart::get_time_from_pos(float pos) const {
   const std::vector<Sector>::const_reverse_iterator &i = std::find_if(
-      this->sectors.crbegin(), this->sectors.crend(), [&pos](const Sector &a) {
-        return a.pos < pos || (a.inclusive && a.pos == pos);
+      m_sectors.crbegin(), m_sectors.crend(), [&pos](const Sector &a) {
+        return a.pos() < pos || (a.is_inclusive() && a.pos() == pos);
       });
-  if (i != this->sectors.crend()) {
+  if (i != m_sectors.crend()) {
     return i->pos2time(pos);
   } else {
-    return this->sectors.begin()->pos2time(pos);
+    return m_sectors.begin()->pos2time(pos);
   }
 }
 
-float Chart::time2pos(float time) const {
+float Chart::get_pos_from_time(float time) const {
   const std::vector<Sector>::const_reverse_iterator &i = std::find_if(
-      this->sectors.crbegin(), this->sectors.crend(), [&time](const Sector &a) {
-        return a.time < time || (a.inclusive && a.time == time);
+      m_sectors.crbegin(), m_sectors.crend(), [&time](const Sector &a) {
+        return a.time() < time || (a.is_inclusive() && a.time() == time);
       });
-  if (i != this->sectors.crend()) {
+  if (i != m_sectors.crend()) {
     return i->time2pos(time);
   } else {
-    return this->sectors.begin()->time2pos(time);
+    return m_sectors.begin()->time2pos(time);
   }
 }
 
 float Sector::pos2time(float pos) const {
-  return this->time + (this->bpm > 0 ? (pos - this->pos) * 240 / this->bpm : 0);
+  return m_time + (m_bpm > 0 ? (pos - m_pos) * 240 / m_bpm : 0);
 }
 
 float Sector::time2pos(float time) const {
-  return this->pos + (time - this->time) / 240 * this->bpm;
-}
-
-static Obj create_bgm(float fraction, int key) {
-  Obj obj;
-  obj.type = Obj::Type::BGM;
-  obj.pos = fraction;
-  obj.bgm.key = key;
-  return obj;
-}
-
-static Obj create_bmp(float fraction, int key, int layer) {
-  Obj obj;
-  obj.type = Obj::Type::BMP;
-  obj.pos = fraction;
-  obj.bmp.key = key;
-  obj.bmp.layer = layer;
-  return obj;
-}
-
-static Obj create_note(float fraction, int key, int player, int line,
-                       bool end) {
-  Obj obj;
-  obj.type = Obj::Type::NOTE;
-  obj.pos = fraction;
-  obj.note.player = player;
-  obj.note.line = line;
-  obj.note.key = key;
-  obj.note.end = end;
-  return obj;
-}
-
-static Obj create_inv(float fraction, int key, int player, int line) {
-  Obj obj;
-  obj.type = Obj::Type::INVISIBLE;
-  obj.pos = fraction;
-  obj.misc.player = player;
-  obj.misc.line = line;
-  obj.misc.key = key;
-  return obj;
-}
-
-static Obj create_bomb(float fraction, int damage, int player, int line) {
-  Obj obj;
-  obj.type = Obj::Type::BOMB;
-  obj.pos = fraction;
-  obj.misc.player = player;
-  obj.misc.line = line;
-  obj.misc.key = damage;
-  return obj;
+  return m_pos + (time - m_time) / 240 * m_bpm;
 }

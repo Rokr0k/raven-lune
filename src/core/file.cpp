@@ -8,12 +8,7 @@ using namespace rl;
 
 FileSystem::FileSystem() {}
 
-FileSystem::~FileSystem() {
-  m_loading.wait();
-  for (const bms::Chart *chart : m_charts) {
-    delete chart;
-  }
-}
+FileSystem::~FileSystem() { m_loading.wait(); }
 
 bool FileSystem::is_loading() const {
   return m_loading.wait_for(std::chrono::nanoseconds(1)) ==
@@ -40,11 +35,11 @@ void FileSystem::load() {
             tasks.push_back(std::async(
                 std::launch::async,
                 [this, &mutex](std::string file) {
-                  bms::Chart *chart = bms::parseBMS(file);
-                  if (chart) {
-                    std::lock_guard lock(mutex);
-                    m_charts.push_back(chart);
-                  }
+                  bms::Chart chart;
+                  chart.parse_bms(file);
+
+                  std::lock_guard lock(mutex);
+                  m_charts.push_back(chart);
                 },
                 i.path().string()));
           }
@@ -56,8 +51,8 @@ void FileSystem::load() {
       task.wait();
     }
     std::stable_sort(m_charts.begin(), m_charts.end(),
-                     [](const bms::Chart *a, const bms::Chart *b) {
-                       return a->filename < b->filename;
+                     [](const bms::Chart &a, const bms::Chart &b) {
+                       return a.filename() < b.filename();
                      });
   });
 }
