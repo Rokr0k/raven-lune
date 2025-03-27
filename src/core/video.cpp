@@ -30,7 +30,7 @@ Video::Video(SDL_Renderer *renderer, const std::string &file)
                               codecCtx->height);
 }
 
-SDL_Texture *Video::operator()(float time) {
+SDL_Texture *Video::get(float time) {
   AVPacket packet = {};
   AVFrame frame = {};
 

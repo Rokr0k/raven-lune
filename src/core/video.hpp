@@ -20,7 +20,7 @@ private:
 
 public:
   Video(SDL_Renderer *renderer, const std::string &file);
-  SDL_Texture *operator()(float time);
+  SDL_Texture *get(float time);
   ~Video();
 };
 } // namespace rl

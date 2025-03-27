@@ -2,6 +2,7 @@
 
 #include "../core/Scene.hpp"
 #include "../core/audio.hpp"
+#include "../core/bga.hpp"
 #include "../core/font.hpp"
 #include "../core/keys.hpp"
 #include <bmsparser.hpp>
@@ -28,7 +29,9 @@ private:
 
   Font font;
   Keys keys;
+
   Audio audio;
+  BGA bga;
 
   bms::Chart chart;
 

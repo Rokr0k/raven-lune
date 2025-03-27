@@ -26,7 +26,6 @@ PlayScene::~PlayScene() {
   if (autoplayDisplay) {
     SDL_DestroyTexture(autoplayDisplay);
   }
-  bga::release();
 }
 
 void PlayScene::init() {
@@ -38,7 +37,7 @@ void PlayScene::init() {
       audio.load_audio(i, chart.wavs()[i]);
     }
     if (!chart.bmps()[i].empty()) {
-      bga::load(app().renderer(), i, chart.bmps()[i]);
+      bga.load(app().renderer(), i, chart.bmps()[i]);
     }
   }
 
@@ -578,17 +577,17 @@ void PlayScene::draw() {
   if (bgas[0] >= 0) {
     SDL_SetRenderDrawColor(app().renderer(), 0x00, 0x00, 0x00, 0xFF);
     SDL_RenderFillRect(app().renderer(), &bgaRect);
-    SDL_Texture *bga = bga::get(bgas[0], currentTime - bgaStarted[0]);
-    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
+    SDL_Texture *bmp = bga.get(bgas[0], currentTime - bgaStarted[0]);
+    SDL_RenderTexture(app().renderer(), bmp, NULL, &bgaRect);
   }
   if (bgas[1] >= 0) {
-    SDL_Texture *bga = bga::get(bgas[1], currentTime - bgaStarted[1]);
-    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
+    SDL_Texture *bmp = bga.get(bgas[1], currentTime - bgaStarted[1]);
+    SDL_RenderTexture(app().renderer(), bmp, NULL, &bgaRect);
   }
   if (bgas[2] >= 0 && currentTime < judgeTime &&
       (judgeType == JudgeType::POOR || judgeType == JudgeType::GPOOR)) {
-    SDL_Texture *bga = bga::get(bgas[2], currentTime - bgaStarted[2]);
-    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
+    SDL_Texture *bmp = bga.get(bgas[2], currentTime - bgaStarted[2]);
+    SDL_RenderTexture(app().renderer(), bmp, NULL, &bgaRect);
   }
 
   SDL_SetRenderDrawColor(app().renderer(), 0x33, 0xff, 0xff, 0xff);
