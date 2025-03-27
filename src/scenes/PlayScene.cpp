@@ -1,5 +1,4 @@
 #include "PlayScene.hpp"
-#include "../core/audio.hpp"
 #include "../core/bga.hpp"
 #include "../core/font.hpp"
 #include "../core/keys.hpp"
@@ -31,14 +30,13 @@ PlayScene::~PlayScene() {
   }
   font::unloadSize(20);
   font::unloadSize(40);
-  audio::releaseAudio();
   bga::release();
 }
 
 void PlayScene::init() {
   for (int i = 0; i < 1296; i++) {
     if (!chart.wavs()[i].empty()) {
-      audio::loadAudio(i, chart.wavs()[i]);
+      audio.load_audio(i, chart.wavs()[i]);
     }
     if (!chart.bmps()[i].empty()) {
       bga::load(app().renderer(), i, chart.bmps()[i]);
@@ -446,7 +444,7 @@ void PlayScene::draw() {
     }
     switch (obj.type()) {
     case bms::Obj::Type::BGM:
-      audio::playAudio(obj.bgm().key);
+      audio.play_audio(obj.bgm().key);
       obj.executed = true;
       break;
     case bms::Obj::Type::NOTE:
@@ -604,7 +602,7 @@ void PlayScene::draw() {
 
   SDL_RenderTexture(app().renderer(), speedDisplay, NULL, &speedDisplayRect);
 
-  if (empty && !audio::isPlayingAudio()) {
+  if (empty && !audio.is_playing_audio()) {
     if (automatic) {
       app().change_scene(new ListScene(app()));
     } else {
@@ -870,7 +868,7 @@ void PlayScene::keydown(int player, int line) {
       }
     }
     if (note.executed) {
-      audio::playAudio(note.note().key);
+      audio.play_audio(note.note().key);
     } else {
       iter =
           std::find_if(objs.begin(), objs.end(), [player, line](const Obj &a) {
@@ -898,10 +896,10 @@ void PlayScene::keydown(int player, int line) {
         if (riter != objs.rend()) {
           switch (riter->type()) {
           case bms::Obj::Type::NOTE:
-            audio::playAudio(riter->note().key);
+            audio.play_audio(riter->note().key);
             break;
           case bms::Obj::Type::INVISIBLE:
-            audio::playAudio(riter->misc().key);
+            audio.play_audio(riter->misc().key);
             break;
           default:
             break;
@@ -931,7 +929,7 @@ void PlayScene::keyup(int player, int line) {
                    a.note().line == note.note().line && a.time() < note.time();
           });
       if (start != objs.rend())
-        audio::stopAudio(start->note().key);
+        audio.stop_audio(start->note().key);
     } else if (suspendedJudge.find({note.note().player, note.note().line}) !=
                    suspendedJudge.end() &&
                suspendedJudge[{note.note().player, note.note().line}] !=

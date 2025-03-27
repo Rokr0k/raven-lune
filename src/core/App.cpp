@@ -1,5 +1,4 @@
 #include "App.hpp"
-#include "audio.hpp"
 #include "font.hpp"
 #include "keys.hpp"
 #include <SDL3_image/SDL_image.h>
@@ -9,23 +8,30 @@ using namespace rl;
 
 App::App() : m_window(nullptr), m_renderer(nullptr), m_scene(nullptr) {
   SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
+  Mix_Init(MIX_INIT_OGG | MIX_INIT_OPUS | MIX_INIT_FLAC | MIX_INIT_MP3);
   font::initialise("res/fonts/NotoSansCJK-Regular.ttc");
-  audio::initialise();
   keys::load();
   SDL_CreateWindowAndRenderer("Raven Lune", 640, 480, SDL_WINDOW_RESIZABLE,
                               &m_window, &m_renderer);
   SDL_SetRenderLogicalPresentation(m_renderer, 640, 480,
                                    SDL_LOGICAL_PRESENTATION_LETTERBOX);
   SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+
+  SDL_AudioSpec audioSpec = {SDL_AUDIO_F32, 2, 48000};
+  Mix_OpenAudio(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &audioSpec);
 }
 
 App::~App() {
   delete m_scene;
 
   font::release();
-  audio::release();
+
   SDL_DestroyRenderer(m_renderer);
   SDL_DestroyWindow(m_window);
+
+  Mix_CloseAudio();
+
+  Mix_Quit();
   SDL_Quit();
 }
 

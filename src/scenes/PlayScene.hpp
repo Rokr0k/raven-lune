@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../core/Scene.hpp"
+#include "../core/audio.hpp"
 #include <bmsparser.hpp>
 #include <map>
 
@@ -22,15 +23,22 @@ private:
     bool executed;
     Obj(const bms::Obj &obj) : bms::Obj(obj), executed(false) {}
   };
+
+  Audio audio;
+
   bms::Chart chart;
+
   std::vector<Obj> objs;
+
   bool automatic;
   Uint32 timer;
+
   int speed;
   SDL_Texture *speedDisplay;
   SDL_FRect speedDisplayRect;
   SDL_Texture *bpmDisplay;
   SDL_FRect bpmDisplayRect;
+
   float judgeTime;
   enum class JudgeType {
     NONE,
@@ -41,13 +49,17 @@ private:
     POOR,
     GPOOR,
   } judgeType;
-  int combo;
   SDL_Texture *judgeDisplay;
   SDL_FRect judgeDisplayRect[2];
+
+  int combo;
   int maxCombo;
+
   float gauge;
   SDL_FRect gaugeDisplayRect[2];
+
   int judgeCount[5];
+
   size_t sectorIdx;
   std::map<std::pair<int, int>, bool> pressed;
 

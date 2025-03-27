@@ -1,23 +1,16 @@
 #include "audio.hpp"
 #include "file.hpp"
-#include <SDL3_mixer/SDL_mixer.h>
-#include <map>
 
 using namespace rl;
 
-static Mix_Chunk *audios[2000];
-static Mix_Music *music;
+Audio::Audio() : audios{}, music(nullptr) {}
 
-static std::map<int, int> channelMap;
-
-void audio::initialise() {
-  Mix_Init(MIX_INIT_OGG | MIX_INIT_OPUS | MIX_INIT_FLAC | MIX_INIT_MP3);
-
-  SDL_AudioSpec audioSpec = {SDL_AUDIO_F32, 2, 48000};
-  Mix_OpenAudio(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &audioSpec);
+Audio::~Audio() {
+  release_audio();
+  stop_music();
 }
 
-void audio::loadAudio(int index, const std::string &file) {
+void Audio::load_audio(int index, std::string_view file) {
   if (audios[index]) {
     Mix_FreeChunk(audios[index]);
     audios[index] = NULL;
@@ -30,7 +23,7 @@ void audio::loadAudio(int index, const std::string &file) {
   }
 }
 
-void audio::playAudio(int index) {
+void Audio::play_audio(int index) {
   if (audios[index]) {
     if (channelMap.find(index) != channelMap.end() &&
         Mix_Playing(channelMap[index])) {
@@ -55,7 +48,7 @@ void audio::playAudio(int index) {
   }
 }
 
-void audio::stopAudio(int index) {
+void Audio::stop_audio(int index) {
   if (audios[index]) {
     if (channelMap.find(index) != channelMap.end() &&
         Mix_Playing(channelMap[index])) {
@@ -65,9 +58,9 @@ void audio::stopAudio(int index) {
   }
 }
 
-bool audio::isPlayingAudio() { return Mix_Playing(-1) > 0; }
+bool Audio::is_playing_audio() { return Mix_Playing(-1) > 0; }
 
-void audio::releaseAudio() {
+void Audio::release_audio() {
   for (int i = 0; i < 2000; i++) {
     if (audios[i]) {
       Mix_FreeChunk(audios[i]);
@@ -77,34 +70,19 @@ void audio::releaseAudio() {
   Mix_AllocateChannels(2);
 }
 
-void audio::playMusic(const std::string &file) {
+void Audio::play_music(std::string_view file) {
   if (music) {
     Mix_FreeMusic(music);
     music = NULL;
   }
-  music = Mix_LoadMUS(file.c_str());
+  music = Mix_LoadMUS(std::string(file).c_str());
   Mix_PlayMusic(music, -1);
 }
 
-void audio::stopMusic() {
+void Audio::stop_music() {
   Mix_HaltMusic();
   if (music) {
     Mix_FreeMusic(music);
     music = NULL;
   }
-}
-
-void audio::release() {
-  for (int i = 0; i < 2000; i++) {
-    if (audios[i]) {
-      Mix_FreeChunk(audios[i]);
-      audios[i] = NULL;
-    }
-  }
-  if (music) {
-    Mix_FreeMusic(music);
-    music = NULL;
-  }
-  Mix_CloseAudio();
-  Mix_Quit();
 }
