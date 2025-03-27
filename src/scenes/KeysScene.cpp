@@ -4,12 +4,14 @@
 
 using namespace rl;
 
-void KeysScene::initialise(App *app) {
-  Scene::initialise(app);
+KeysScene::KeysScene(App &app)
+    : Scene(app), keyType(0), mode(0), selected(false), pressed{},
+      ranges{{0, 9}, {9, 27}} {}
+
+KeysScene::~KeysScene() { keys::save(); }
+
+void KeysScene::init() {
   keys::load();
-  keyType = 0;
-  mode = 0;
-  selected = false;
   keyRects[0] = {50, 50, 30, 20};
   keyRects[1] = {50, 70, 30, 20};
   keyRects[2] = {80, 50, 20, 40};
@@ -47,40 +49,32 @@ void KeysScene::initialise(App *app) {
   keyColors[3] = keyColors[5] = keyColors[7] = keyColors[12] = keyColors[14] =
       keyColors[16] = keyColors[19] = keyColors[21] =
           keyColors[23] = {0x00, 0xff, 0xff};
-
-  for (int i = 0; i < 27; i++) {
-    pressed[i] = false;
-  }
-
-  ranges = {{0, 9}, {9, 27}};
 }
 
 void KeysScene::draw() {
   SDL_FRect a;
   for (int i = ranges[mode].first; i < ranges[mode].second; i++) {
-    SDL_SetRenderDrawColor(app->renderer, keyColors[i].r, keyColors[i].g,
+    SDL_SetRenderDrawColor(app().renderer(), keyColors[i].r, keyColors[i].g,
                            keyColors[i].b, 0xff);
-    SDL_RenderFillRect(app->renderer, &keyRects[i]);
+    SDL_RenderFillRect(app().renderer(), &keyRects[i]);
     if (pressed[i]) {
       a = {keyRects[i].x + 2, keyRects[i].y + 2, keyRects[i].w - 4,
            keyRects[i].h - 4};
-      SDL_SetRenderDrawColor(app->renderer, 0x80, 0x80, 0x80, 0xff);
-      SDL_RenderRect(app->renderer, &a);
+      SDL_SetRenderDrawColor(app().renderer(), 0x80, 0x80, 0x80, 0xff);
+      SDL_RenderRect(app().renderer(), &a);
     }
   }
   if (selected) {
-    SDL_SetRenderDrawColor(app->renderer, 0xf, 0xff, 0x00, 0xff);
+    SDL_SetRenderDrawColor(app().renderer(), 0xf, 0xff, 0x00, 0xff);
   } else {
-    SDL_SetRenderDrawColor(app->renderer, 0x00, 0x00, 0x00, 0xff);
+    SDL_SetRenderDrawColor(app().renderer(), 0x00, 0x00, 0x00, 0xff);
   }
   a = {keyRects[keyType].x + 5, keyRects[keyType].y + 5,
        keyRects[keyType].w - 10, keyRects[keyType].h - 10};
-  SDL_RenderFillRect(app->renderer, &a);
+  SDL_RenderFillRect(app().renderer(), &a);
 }
 
-void KeysScene::release() { keys::save(); }
-
-void KeysScene::onkeydown(SDL_KeyboardEvent key) {
+void KeysScene::onkeydown(const SDL_KeyboardEvent &key) {
   if (selected) {
     if (key.key == SDLK_ESCAPE) {
       selected = false;
@@ -100,7 +94,7 @@ void KeysScene::onkeydown(SDL_KeyboardEvent key) {
       selected = true;
     }
     if (key.key == SDLK_ESCAPE) {
-      app->changeScene(new ListScene());
+      app().change_scene(new ListScene(app()));
     }
     if (key.key == SDLK_UP) {
       keyType = (keyType - ranges[mode].first + 1) %
@@ -120,7 +114,7 @@ void KeysScene::onkeydown(SDL_KeyboardEvent key) {
   }
 }
 
-void KeysScene::onkeyup(SDL_KeyboardEvent key) {
+void KeysScene::onkeyup(const SDL_KeyboardEvent &key) {
   if (!selected) {
     for (int i = ranges[mode].first; i < ranges[mode].second; i++) {
       if (key.key == keys::getKey((keys::KeysType)i)) {

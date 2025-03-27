@@ -18,6 +18,7 @@ add_subdirectory("bmsparser")
 add_executable(raven-lune
     "src/main.cpp"
     "src/core/App.cpp"
+    "src/core/Scene.cpp"
     "src/core/file.cpp"
     "src/core/font.cpp"
     "src/core/audio.cpp"

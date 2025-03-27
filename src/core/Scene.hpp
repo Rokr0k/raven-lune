@@ -7,15 +7,23 @@ namespace rl {
 class App;
 
 class Scene {
-protected:
-  App *app;
-
 public:
-  Scene() {}
-  virtual void initialise(App *app) { this->app = app; }
-  virtual void draw() {}
-  virtual void release() {}
-  virtual void onkeydown(SDL_KeyboardEvent key) {}
-  virtual void onkeyup(SDL_KeyboardEvent key) {}
+  Scene(App &app);
+
+  Scene(const Scene &) = delete;
+  Scene &operator=(const Scene &) = delete;
+
+  virtual ~Scene() = 0;
+
+  virtual void init();
+  virtual void draw();
+  virtual void onkeydown(const SDL_KeyboardEvent &key);
+  virtual void onkeyup(const SDL_KeyboardEvent &key);
+
+protected:
+  App &app() const { return m_app; }
+
+private:
+  App &m_app;
 };
 } // namespace rl

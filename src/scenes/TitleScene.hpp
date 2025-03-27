@@ -4,16 +4,19 @@
 
 namespace rl {
 class TitleScene : public Scene {
-private:
-  SDL_Texture *title;
-  SDL_FRect titleRect;
-  SDL_Texture *instruction;
-  SDL_FRect instructionRect;
-
 public:
-  void initialise(App *app);
-  void draw();
-  void release();
-  void onkeydown(SDL_KeyboardEvent key);
+  TitleScene(App &app);
+
+  ~TitleScene() override;
+
+  void init() override;
+  void draw() override;
+  void onkeydown(const SDL_KeyboardEvent &key) override;
+
+private:
+  SDL_Texture *m_title;
+  SDL_FRect m_title_rect;
+  SDL_Texture *m_instruction;
+  SDL_FRect m_instruction_rect;
 };
 } // namespace rl

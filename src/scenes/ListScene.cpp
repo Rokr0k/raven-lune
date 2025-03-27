@@ -11,58 +11,64 @@ using namespace rl;
 
 std::size_t ListScene::gindex = 0;
 
-void ListScene::initialise(App *app) {
-  Scene::initialise(app);
+ListScene::ListScene(App &app)
+    : Scene(app), loaded(false), selected(false), loading(nullptr),
+      noCharts(nullptr), index(0) {}
+
+ListScene::~ListScene() {
+  gindex = index;
+  SDL_DestroyTexture(loading);
+  SDL_DestroyTexture(noCharts);
+}
+
+void ListScene::init() {
   float w, h;
-  loaded = false;
-  selected = false;
-  font::loadSize(40);
-  loading = font::renderText(app->renderer, "Loading...", 40);
+  loading = font::renderText(app().renderer(), "Loading...", 40);
   SDL_GetTextureSize(loading, &w, &h);
   loadingRect = {0, 0, w / h * 40, 40};
-  noCharts = font::renderText(app->renderer, "No charts available.", 40);
+  noCharts = font::renderText(app().renderer(), "No charts available.", 40);
   SDL_GetTextureSize(noCharts, &w, &h);
   noChartsRect = {0, 0, w / h * 40, 40};
-  font::unloadSize(40);
 }
 
 void ListScene::draw() {
   if (!loaded) {
     loaded = file::loading.wait_for(std::chrono::nanoseconds(1)) ==
              std::future_status::ready;
-    SDL_RenderTexture(app->renderer, loading, NULL, &loadingRect);
+    SDL_RenderTexture(app().renderer(), loading, NULL, &loadingRect);
     if (loaded) {
       onload();
     }
   } else if (!selected) {
     if (infos.empty()) {
-      SDL_RenderTexture(app->renderer, noCharts, NULL, &noChartsRect);
+      SDL_RenderTexture(app().renderer(), noCharts, NULL, &noChartsRect);
     } else if (index < infos.size()) {
-      SDL_RenderTexture(app->renderer, infos[index].genre, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].genre, NULL,
                         &infos[index].genreRect);
-      SDL_RenderTexture(app->renderer, infos[index].title, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].title, NULL,
                         &infos[index].titleRect);
-      SDL_RenderTexture(app->renderer, infos[index].subtitle, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].subtitle, NULL,
                         &infos[index].subtitleRect);
-      SDL_RenderTexture(app->renderer, infos[index].artist, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].artist, NULL,
                         &infos[index].artistRect);
-      SDL_RenderTexture(app->renderer, infos[index].level, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].level, NULL,
                         &infos[index].levelRect);
-      SDL_RenderTexture(app->renderer, infos[index].banner, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].banner, NULL,
                         &infos[index].bannerRect);
-      SDL_RenderTexture(app->renderer, infos[index].filename, NULL,
+      SDL_RenderTexture(app().renderer(), infos[index].filename, NULL,
                         &infos[index].filenameRect);
     }
   } else {
-    SDL_RenderTexture(app->renderer, infos[index].stagefile, NULL,
+    SDL_RenderTexture(app().renderer(), infos[index].stagefile, NULL,
                       &infos[index].stagefileRect);
     if (timer < SDL_GetTicks()) {
-      app->changeScene(new PlayScene(file::charts[index], autoSelected));
+      app().change_scene(
+          new PlayScene(app(), file::charts[index], autoSelected));
     }
   }
 }
 
-void ListScene::onkeydown(SDL_KeyboardEvent key) {
+void ListScene::onkeydown(const SDL_KeyboardEvent &key) {
   switch (key.key) {
   case SDLK_LEFT:
     if (loaded && !selected) {
@@ -91,29 +97,67 @@ void ListScene::onkeydown(SDL_KeyboardEvent key) {
     break;
   case SDLK_K:
     if (!selected) {
-      app->changeScene(new KeysScene());
+      app().change_scene(new KeysScene(app()));
     }
     break;
   case SDLK_ESCAPE:
-    app->changeScene(new TitleScene());
+    app().change_scene(new TitleScene(app()));
     break;
   }
 }
 
-void ListScene::release() {
-  gindex = index;
-  SDL_DestroyTexture(loading);
-  SDL_DestroyTexture(noCharts);
-  for (const info_t &info : infos) {
-    SDL_DestroyTexture(info.genre);
-    SDL_DestroyTexture(info.title);
-    SDL_DestroyTexture(info.subtitle);
-    SDL_DestroyTexture(info.artist);
-    SDL_DestroyTexture(info.level);
-    SDL_DestroyTexture(info.banner);
-    SDL_DestroyTexture(info.stagefile);
-    SDL_DestroyTexture(info.filename);
-  }
+ListScene::info_t::info_t()
+    : genre(nullptr), title(nullptr), subtitle(nullptr), artist(nullptr),
+      level(nullptr), banner(nullptr), stagefile(nullptr), filename(nullptr) {}
+
+ListScene::info_t::info_t(info_t &&rhs) noexcept
+    : genre(rhs.genre), genreRect(rhs.genreRect), title(rhs.title),
+      titleRect(rhs.titleRect), subtitle(rhs.subtitle),
+      subtitleRect(rhs.subtitleRect), artist(rhs.artist),
+      artistRect(rhs.artistRect), level(rhs.level), levelRect(rhs.levelRect),
+      banner(rhs.banner), bannerRect(rhs.bannerRect), stagefile(rhs.stagefile),
+      stagefileRect(rhs.stagefileRect), filename(rhs.filename),
+      filenameRect(rhs.filenameRect) {
+  rhs.genre = nullptr;
+  rhs.title = nullptr;
+  rhs.subtitle = nullptr;
+  rhs.artist = nullptr;
+  rhs.level = nullptr;
+  rhs.banner = nullptr;
+  rhs.stagefile = nullptr;
+  rhs.filename = nullptr;
+}
+
+ListScene::info_t &ListScene::info_t::operator=(info_t &&rhs) noexcept {
+  std::swap(genre, rhs.genre);
+  genreRect = rhs.genreRect;
+  std::swap(title, rhs.title);
+  titleRect = rhs.titleRect;
+  std::swap(subtitle, rhs.subtitle);
+  subtitleRect = rhs.subtitleRect;
+  std::swap(artist, rhs.artist);
+  artistRect = rhs.artistRect;
+  std::swap(level, rhs.level);
+  levelRect = rhs.levelRect;
+  std::swap(banner, rhs.banner);
+  bannerRect = rhs.bannerRect;
+  std::swap(stagefile, rhs.stagefile);
+  stagefileRect = rhs.stagefileRect;
+  std::swap(filename, rhs.filename);
+  filenameRect = rhs.filenameRect;
+
+  return *this;
+}
+
+ListScene::info_t::~info_t() {
+  SDL_DestroyTexture(genre);
+  SDL_DestroyTexture(title);
+  SDL_DestroyTexture(subtitle);
+  SDL_DestroyTexture(artist);
+  SDL_DestroyTexture(level);
+  SDL_DestroyTexture(banner);
+  SDL_DestroyTexture(stagefile);
+  SDL_DestroyTexture(filename);
 }
 
 void ListScene::onload() {
@@ -125,30 +169,30 @@ void ListScene::onload() {
     info_t info = {};
     float w, h;
     info.genre =
-        font::renderText(app->renderer, bms::sjis_to_utf8(chart->genre), 40);
+        font::renderText(app().renderer(), bms::sjis_to_utf8(chart->genre), 40);
     SDL_GetTextureSize(info.genre, &w, &h);
     info.genreRect = {20, 20, std::min(w / h * 40, 600.0f), 40};
     info.title =
-        font::renderText(app->renderer, bms::sjis_to_utf8(chart->title), 60);
+        font::renderText(app().renderer(), bms::sjis_to_utf8(chart->title), 60);
     SDL_GetTextureSize(info.title, &w, &h);
     info.titleRect = {20, 60, std::min(w / h * 60, 600.0f), 60};
-    info.subtitle =
-        font::renderText(app->renderer, bms::sjis_to_utf8(chart->subtitle), 40);
+    info.subtitle = font::renderText(app().renderer(),
+                                     bms::sjis_to_utf8(chart->subtitle), 40);
     SDL_GetTextureSize(info.subtitle, &w, &h);
     info.subtitleRect = {20, 120, std::min(w / h * 40, 600.0f), 40};
-    info.artist =
-        font::renderText(app->renderer, bms::sjis_to_utf8(chart->artist), 40);
+    info.artist = font::renderText(app().renderer(),
+                                   bms::sjis_to_utf8(chart->artist), 40);
     SDL_GetTextureSize(info.artist, &w, &h);
     info.artistRect = {20, 160, std::min(w / h * 40, 600.0f), 40};
-    info.level =
-        font::renderText(app->renderer, std::to_string(chart->playLevel), 60);
+    info.level = font::renderText(app().renderer(),
+                                  std::to_string(chart->playLevel), 60);
     SDL_GetTextureSize(info.level, &w, &h);
     info.levelRect = {20, 200, std::min(w / h * 60, 600.0f), 60};
-    info.banner = image::loadImage(app->renderer, chart->banner);
+    info.banner = image::loadImage(app().renderer(), chart->banner);
     info.bannerRect = {0, 480 - 1024.0f / 6, 640, 1024.0f / 6};
-    info.stagefile = image::loadImage(app->renderer, chart->stagefile);
+    info.stagefile = image::loadImage(app().renderer(), chart->stagefile);
     info.stagefileRect = {0, 0, 640, 480};
-    info.filename = font::renderText(app->renderer, chart->filename, 20);
+    info.filename = font::renderText(app().renderer(), chart->filename, 20);
     SDL_GetTextureSize(info.filename, &w, &h);
     info.filenameRect = {0, 460 - 1024.0f / 6, std::min(w / h * 20, 640.0f),
                          20};
@@ -172,7 +216,7 @@ void ListScene::onload() {
       SDL_SetTextureColorMod(info.level, 0xff, 0x00, 0x00);
       break;
     }
-    infos.push_back(info);
+    infos.push_back(std::move(info));
   }
   font::unloadSize(60);
   font::unloadSize(40);

@@ -6,6 +6,15 @@
 
 namespace rl {
 class ListScene : public Scene {
+public:
+  ListScene(App &app);
+
+  ~ListScene() override;
+
+  void init() override;
+  void draw() override;
+  void onkeydown(const SDL_KeyboardEvent &event) override;
+
 private:
   bool loaded;
   bool selected;
@@ -32,16 +41,22 @@ private:
     SDL_FRect stagefileRect;
     SDL_Texture *filename;
     SDL_FRect filenameRect;
+
+    info_t();
+
+    info_t(const info_t &) = delete;
+    info_t &operator=(const info_t &) = delete;
+
+    info_t(info_t &&rhs) noexcept;
+    info_t &operator=(info_t &&rhs) noexcept;
+
+    ~info_t();
   };
   std::vector<info_t> infos;
   size_t index;
-  void onload();
+
   static size_t gindex;
 
-public:
-  void initialise(App *app);
-  void draw();
-  void release();
-  void onkeydown(SDL_KeyboardEvent event);
+  void onload();
 };
 } // namespace rl

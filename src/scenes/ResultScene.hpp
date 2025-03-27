@@ -12,6 +12,14 @@ public:
     size_t noteCount;
   };
 
+  ResultScene(App &app, Result result);
+
+  ~ResultScene() override;
+
+  void init() override;
+  void draw() override;
+  void onkeydown(const SDL_KeyboardEvent &key) override;
+
 private:
   Result result;
 
@@ -23,12 +31,5 @@ private:
   SDL_FRect judgeRect[5];
   SDL_Texture *rank;
   SDL_FRect rankRect;
-
-public:
-  ResultScene(Result result) : result(result) {}
-  void initialise(App *app);
-  void draw();
-  void release();
-  void onkeydown(SDL_KeyboardEvent key);
 };
 } // namespace rl

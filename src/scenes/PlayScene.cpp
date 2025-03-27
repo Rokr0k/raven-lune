@@ -17,14 +17,31 @@ constexpr float judgeLine[][5] = {
     {0.021f, 0.060f, 0.120f, 0.200f, 1.000f},
 };
 
-void PlayScene::initialise(App *app) {
-  Scene::initialise(app);
+PlayScene::PlayScene(App &app, bms::Chart *chart, bool automatic)
+    : Scene(app), chart(chart), automatic(automatic) {}
+
+PlayScene::~PlayScene() {
+  SDL_DestroyTexture(bpmDisplay);
+  SDL_DestroyTexture(speedDisplay);
+  if (judgeDisplay) {
+    SDL_DestroyTexture(judgeDisplay);
+  }
+  if (autoplayDisplay) {
+    SDL_DestroyTexture(autoplayDisplay);
+  }
+  font::unloadSize(20);
+  font::unloadSize(40);
+  audio::releaseAudio();
+  bga::release();
+}
+
+void PlayScene::init() {
   for (int i = 0; i < 1296; i++) {
     if (!chart->wavs[i].empty()) {
       audio::loadAudio(i, chart->wavs[i]);
     }
     if (!chart->bmps[i].empty()) {
-      bga::load(app->renderer, i, chart->bmps[i]);
+      bga::load(app().renderer(), i, chart->bmps[i]);
     }
   }
 
@@ -40,7 +57,7 @@ void PlayScene::initialise(App *app) {
   font::loadSize(40);
 
   speed = 4;
-  speedDisplay = font::renderText(app->renderer,
+  speedDisplay = font::renderText(app().renderer(),
                                   std::to_string(speed / 4) + "." +
                                       std::to_string(speed * 10 / 4 % 10) +
                                       std::to_string(speed * 100 / 4 % 10),
@@ -75,7 +92,7 @@ void PlayScene::initialise(App *app) {
              (480 - 256) * 0.5f, 256, 256};
 
   bpmDisplay = font::renderText(
-      app->renderer,
+      app().renderer(),
       std::to_string((int)chart->sectors[sectorIdx].bpm).substr(0, 3), 20);
   if (chart->type == bms::Chart::Type::Single) {
     float w, h;
@@ -111,7 +128,7 @@ void PlayScene::initialise(App *app) {
   autoplayDisplay = NULL;
   if (automatic) {
     float w, h;
-    autoplayDisplay = font::renderText(app->renderer, "autoplay", 20);
+    autoplayDisplay = font::renderText(app().renderer(), "autoplay", 20);
     SDL_GetTextureSize(autoplayDisplay, &w, &h);
     autoplayDisplayRect = {77.5f - w / h * 10, 360, w / h * 20, 20};
   }
@@ -121,106 +138,106 @@ void PlayScene::draw() {
   float currentTime = ((float)SDL_GetTicks() - (float)timer) * 0.001f;
   float currentPos = chart->time2pos(currentTime);
 
-  SDL_SetRenderDrawColor(app->renderer, 0x80, 0x80, 0xff, 0x80);
+  SDL_SetRenderDrawColor(app().renderer(), 0x80, 0x80, 0xff, 0x80);
   if (pressed[{1, 6}]) {
     SDL_FRect rect = {0, 0, 30, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 1}]) {
     SDL_FRect rect = {30, 0, 20, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 2}]) {
     SDL_FRect rect = {50, 0, 15, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 3}]) {
     SDL_FRect rect = {65, 0, 20, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 4}]) {
     SDL_FRect rect = {85, 0, 15, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 5}]) {
     SDL_FRect rect = {100, 0, 20, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 8}]) {
     SDL_FRect rect = {120, 0, 15, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (pressed[{1, 9}]) {
     SDL_FRect rect = {135, 0, 20, 480};
-    SDL_RenderFillRect(app->renderer, &rect);
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
   if (chart->type == bms::Chart::Type::Dual) {
     if (pressed[{2, 1}]) {
       SDL_FRect rect = {160, 0, 20, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 2}]) {
       SDL_FRect rect = {180, 0, 15, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 3}]) {
       SDL_FRect rect = {195, 0, 20, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 4}]) {
       SDL_FRect rect = {215, 0, 15, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 5}]) {
       SDL_FRect rect = {230, 0, 20, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 8}]) {
       SDL_FRect rect = {250, 0, 15, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 9}]) {
       SDL_FRect rect = {265, 0, 20, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
     if (pressed[{2, 6}]) {
       SDL_FRect rect = {285, 0, 30, 480};
-      SDL_RenderFillRect(app->renderer, &rect);
+      SDL_RenderFillRect(app().renderer(), &rect);
     }
   }
 
-  SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+  SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
 
-  SDL_RenderLine(app->renderer, 0, 0, 0, 480);
-  SDL_RenderLine(app->renderer, 30, 0, 30, 480);
-  SDL_RenderLine(app->renderer, 50, 0, 50, 480);
-  SDL_RenderLine(app->renderer, 65, 0, 65, 480);
-  SDL_RenderLine(app->renderer, 85, 0, 85, 480);
-  SDL_RenderLine(app->renderer, 100, 0, 100, 480);
-  SDL_RenderLine(app->renderer, 120, 0, 120, 480);
-  SDL_RenderLine(app->renderer, 135, 0, 135, 480);
-  SDL_RenderLine(app->renderer, 155, 0, 155, 480);
+  SDL_RenderLine(app().renderer(), 0, 0, 0, 480);
+  SDL_RenderLine(app().renderer(), 30, 0, 30, 480);
+  SDL_RenderLine(app().renderer(), 50, 0, 50, 480);
+  SDL_RenderLine(app().renderer(), 65, 0, 65, 480);
+  SDL_RenderLine(app().renderer(), 85, 0, 85, 480);
+  SDL_RenderLine(app().renderer(), 100, 0, 100, 480);
+  SDL_RenderLine(app().renderer(), 120, 0, 120, 480);
+  SDL_RenderLine(app().renderer(), 135, 0, 135, 480);
+  SDL_RenderLine(app().renderer(), 155, 0, 155, 480);
   if (chart->type == bms::Chart::Type::Dual) {
     SDL_FRect partition = {155, 0, 5, 480};
-    SDL_RenderFillRect(app->renderer, &partition);
-    SDL_RenderLine(app->renderer, 160, 0, 160, 480);
-    SDL_RenderLine(app->renderer, 180, 0, 180, 480);
-    SDL_RenderLine(app->renderer, 195, 0, 195, 480);
-    SDL_RenderLine(app->renderer, 215, 0, 215, 480);
-    SDL_RenderLine(app->renderer, 230, 0, 230, 480);
-    SDL_RenderLine(app->renderer, 250, 0, 250, 480);
-    SDL_RenderLine(app->renderer, 265, 0, 265, 480);
-    SDL_RenderLine(app->renderer, 285, 0, 285, 480);
-    SDL_RenderLine(app->renderer, 315, 0, 315, 480);
+    SDL_RenderFillRect(app().renderer(), &partition);
+    SDL_RenderLine(app().renderer(), 160, 0, 160, 480);
+    SDL_RenderLine(app().renderer(), 180, 0, 180, 480);
+    SDL_RenderLine(app().renderer(), 195, 0, 195, 480);
+    SDL_RenderLine(app().renderer(), 215, 0, 215, 480);
+    SDL_RenderLine(app().renderer(), 230, 0, 230, 480);
+    SDL_RenderLine(app().renderer(), 250, 0, 250, 480);
+    SDL_RenderLine(app().renderer(), 265, 0, 265, 480);
+    SDL_RenderLine(app().renderer(), 285, 0, 285, 480);
+    SDL_RenderLine(app().renderer(), 315, 0, 315, 480);
   }
 
   for (int i = 0; i < 1000; i++) {
     float pos = chart->frac2pos(i);
     float posDiff = pos - currentPos;
-    SDL_RenderLine(app->renderer, 0, 480 * (1 - posDiff * speed * 0.25f), 155,
-                   480 * (1 - posDiff * speed * 0.25f));
+    SDL_RenderLine(app().renderer(), 0, 480 * (1 - posDiff * speed * 0.25f),
+                   155, 480 * (1 - posDiff * speed * 0.25f));
     if (chart->type == bms::Chart::Type::Dual) {
-      SDL_RenderLine(app->renderer, 160, 480 * (1 - posDiff * speed * 0.25f),
+      SDL_RenderLine(app().renderer(), 160, 480 * (1 - posDiff * speed * 0.25f),
                      315, 480 * (1 - posDiff * speed * 0.25f));
     }
   }
@@ -242,42 +259,42 @@ void PlayScene::draw() {
       case 1:
         switch (obj.note.line) {
         case 6:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0x00, 0x00, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x00, 0x00, 0xff);
           dstRect.w = 30;
           dstRect.x = 0;
           break;
         case 1:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 30;
           break;
         case 2:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 50;
           break;
         case 3:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 65;
           break;
         case 4:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 85;
           break;
         case 5:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 100;
           break;
         case 8:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 120;
           break;
         case 9:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 135;
           break;
@@ -286,42 +303,42 @@ void PlayScene::draw() {
       case 2:
         switch (obj.note.line) {
         case 6:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0x00, 0x00, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x00, 0x00, 0xff);
           dstRect.w = 30;
           dstRect.x = 285;
           break;
         case 1:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 160;
           break;
         case 2:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 180;
           break;
         case 3:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 195;
           break;
         case 4:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 215;
           break;
         case 5:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 230;
           break;
         case 8:
-          SDL_SetRenderDrawColor(app->renderer, 0x00, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0x00, 0xff, 0xff, 0xff);
           dstRect.w = 15;
           dstRect.x = 250;
           break;
         case 9:
-          SDL_SetRenderDrawColor(app->renderer, 0xff, 0xff, 0xff, 0xff);
+          SDL_SetRenderDrawColor(app().renderer(), 0xff, 0xff, 0xff, 0xff);
           dstRect.w = 20;
           dstRect.x = 265;
           break;
@@ -340,13 +357,13 @@ void PlayScene::draw() {
         dstRect.x += 5;
         dstRect.w -= 10;
       }
-      SDL_RenderFillRect(app->renderer, &dstRect);
+      SDL_RenderFillRect(app().renderer(), &dstRect);
     } else if (obj.type == bms::Obj::Type::BOMB) {
       float posDiff = obj.pos - currentPos;
       SDL_FRect dstRect;
       dstRect.y = 480 * (1 - posDiff * speed * 0.25f) - 5;
       dstRect.h = 5;
-      SDL_SetRenderDrawColor(app->renderer, 0xff, 0x80, 0x80, 0xff);
+      SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x80, 0x80, 0xff);
       switch (obj.note.player) {
       case 1:
         switch (obj.note.line) {
@@ -421,7 +438,7 @@ void PlayScene::draw() {
         }
         break;
       }
-      SDL_RenderFillRect(app->renderer, &dstRect);
+      SDL_RenderFillRect(app().renderer(), &dstRect);
     }
 
     if (obj.time > currentTime) {
@@ -524,15 +541,15 @@ void PlayScene::draw() {
     SDL_DestroyTexture(bpmDisplay);
     if (chart->sectors[sectorIdx].bpm > 0) {
       bpmDisplay = font::renderText(
-          app->renderer,
+          app().renderer(),
           std::to_string((int)chart->sectors[sectorIdx].bpm).substr(0, 3), 20);
     } else if (sectorIdx > 0) {
       bpmDisplay = font::renderText(
-          app->renderer,
+          app().renderer(),
           std::to_string((int)chart->sectors[sectorIdx - 1].bpm).substr(0, 3),
           20);
     } else {
-      bpmDisplay = font::renderText(app->renderer, "0", 20);
+      bpmDisplay = font::renderText(app().renderer(), "0", 20);
     }
     if (chart->type == bms::Chart::Type::Single) {
       float w, h;
@@ -544,11 +561,12 @@ void PlayScene::draw() {
       bpmDisplayRect = {480 - w / h * 10, 450, w / h * 20, 20};
     }
   }
-  SDL_RenderTexture(app->renderer, bpmDisplay, NULL, &bpmDisplayRect);
+  SDL_RenderTexture(app().renderer(), bpmDisplay, NULL, &bpmDisplayRect);
   if (judgeDisplay) {
-    SDL_RenderTexture(app->renderer, judgeDisplay, NULL, &judgeDisplayRect[0]);
+    SDL_RenderTexture(app().renderer(), judgeDisplay, NULL,
+                      &judgeDisplayRect[0]);
     if (chart->type == bms::Chart::Type::Dual) {
-      SDL_RenderTexture(app->renderer, judgeDisplay, NULL,
+      SDL_RenderTexture(app().renderer(), judgeDisplay, NULL,
                         &judgeDisplayRect[1]);
     }
     if (judgeTime < currentTime) {
@@ -557,38 +575,39 @@ void PlayScene::draw() {
     }
   }
   if (automatic) {
-    SDL_RenderTexture(app->renderer, autoplayDisplay, NULL,
+    SDL_RenderTexture(app().renderer(), autoplayDisplay, NULL,
                       &autoplayDisplayRect);
   }
 
   if (bgas[0] >= 0) {
-    SDL_SetRenderDrawColor(app->renderer, 0x00, 0x00, 0x00, 0xFF);
-    SDL_RenderFillRect(app->renderer, &bgaRect);
+    SDL_SetRenderDrawColor(app().renderer(), 0x00, 0x00, 0x00, 0xFF);
+    SDL_RenderFillRect(app().renderer(), &bgaRect);
     SDL_Texture *bga = bga::get(bgas[0], currentTime - bgaStarted[0]);
-    SDL_RenderTexture(app->renderer, bga, NULL, &bgaRect);
+    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
   }
   if (bgas[1] >= 0) {
     SDL_Texture *bga = bga::get(bgas[1], currentTime - bgaStarted[1]);
-    SDL_RenderTexture(app->renderer, bga, NULL, &bgaRect);
+    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
   }
   if (bgas[2] >= 0 && currentTime < judgeTime &&
       (judgeType == JudgeType::POOR || judgeType == JudgeType::GPOOR)) {
     SDL_Texture *bga = bga::get(bgas[2], currentTime - bgaStarted[2]);
-    SDL_RenderTexture(app->renderer, bga, NULL, &bgaRect);
+    SDL_RenderTexture(app().renderer(), bga, NULL, &bgaRect);
   }
 
-  SDL_SetRenderDrawColor(app->renderer, 0x33, 0xff, 0xff, 0xff);
-  SDL_RenderFillRect(app->renderer, &gaugeDisplayRect[0]);
-  SDL_SetRenderDrawColor(app->renderer, 0xff, 0x33, 0x33, 0xff);
-  SDL_RenderFillRect(app->renderer, &gaugeDisplayRect[1]);
+  SDL_SetRenderDrawColor(app().renderer(), 0x33, 0xff, 0xff, 0xff);
+  SDL_RenderFillRect(app().renderer(), &gaugeDisplayRect[0]);
+  SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x33, 0x33, 0xff);
+  SDL_RenderFillRect(app().renderer(), &gaugeDisplayRect[1]);
 
-  SDL_RenderTexture(app->renderer, speedDisplay, NULL, &speedDisplayRect);
+  SDL_RenderTexture(app().renderer(), speedDisplay, NULL, &speedDisplayRect);
 
   if (empty && !audio::isPlayingAudio()) {
     if (automatic) {
-      app->changeScene(new ListScene());
+      app().change_scene(new ListScene(app()));
     } else {
-      app->changeScene(new ResultScene(
+      app().change_scene(new ResultScene(
+          app(),
           ResultScene::Result{gauge > 80,
                               {judgeCount[0], judgeCount[1], judgeCount[2],
                                judgeCount[3], judgeCount[4]},
@@ -598,22 +617,7 @@ void PlayScene::draw() {
   }
 }
 
-void PlayScene::release() {
-  SDL_DestroyTexture(bpmDisplay);
-  SDL_DestroyTexture(speedDisplay);
-  if (judgeDisplay) {
-    SDL_DestroyTexture(judgeDisplay);
-  }
-  if (autoplayDisplay) {
-    SDL_DestroyTexture(autoplayDisplay);
-  }
-  font::unloadSize(20);
-  font::unloadSize(40);
-  audio::releaseAudio();
-  bga::release();
-}
-
-void PlayScene::onkeydown(SDL_KeyboardEvent key) {
+void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
   if (!key.repeat && !automatic) {
     if (chart->type == bms::Chart::Type::Single) {
       if (key.key == keys::getKey(keys::KeysType::S_SU) ||
@@ -698,7 +702,7 @@ void PlayScene::onkeydown(SDL_KeyboardEvent key) {
   case SDLK_UP:
     speed = std::min(speed + 1, 40);
     SDL_DestroyTexture(speedDisplay);
-    speedDisplay = font::renderText(app->renderer,
+    speedDisplay = font::renderText(app().renderer(),
                                     std::to_string(speed / 4) + "." +
                                         std::to_string(speed * 10 / 4 % 10) +
                                         std::to_string(speed * 100 / 4 % 10),
@@ -716,7 +720,7 @@ void PlayScene::onkeydown(SDL_KeyboardEvent key) {
   case SDLK_DOWN:
     speed = std::max(speed - 1, 1);
     SDL_DestroyTexture(speedDisplay);
-    speedDisplay = font::renderText(app->renderer,
+    speedDisplay = font::renderText(app().renderer(),
                                     std::to_string(speed / 4) + "." +
                                         std::to_string(speed * 10 / 4 % 10) +
                                         std::to_string(speed * 100 / 4 % 10),
@@ -732,12 +736,12 @@ void PlayScene::onkeydown(SDL_KeyboardEvent key) {
     }
     break;
   case SDLK_ESCAPE:
-    app->changeScene(new ListScene());
+    app().change_scene(new ListScene(app()));
     break;
   }
 }
 
-void PlayScene::onkeyup(SDL_KeyboardEvent key) {
+void PlayScene::onkeyup(const SDL_KeyboardEvent &key) {
   if (!automatic) {
     if (chart->type == bms::Chart::Type::Single) {
       if (key.key == keys::getKey(keys::KeysType::S_SU) ||
@@ -940,16 +944,16 @@ void PlayScene::judge(JudgeType j) {
   case JudgeType::JUST:
     combo++;
     gauge = std::min(gauge + chart->total / noteCnt, 100.0f);
-    judgeDisplay =
-        font::renderText(app->renderer, "GREAT " + std::to_string(combo), 40);
+    judgeDisplay = font::renderText(app().renderer(),
+                                    "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xcc, 0xcc, 0xcc);
     judgeCount[0]++;
     break;
   case JudgeType::GREAT:
     combo++;
     gauge = std::min(gauge + chart->total / noteCnt, 100.0f);
-    judgeDisplay =
-        font::renderText(app->renderer, "GREAT " + std::to_string(combo), 40);
+    judgeDisplay = font::renderText(app().renderer(),
+                                    "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xff, 0xd7, 0x00);
     judgeCount[1]++;
     break;
@@ -957,27 +961,27 @@ void PlayScene::judge(JudgeType j) {
     combo++;
     gauge = std::min(gauge + chart->total / noteCnt * 0.5f, 100.0f);
     judgeDisplay =
-        font::renderText(app->renderer, "GOOD " + std::to_string(combo), 40);
+        font::renderText(app().renderer(), "GOOD " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xad, 0xff, 0x2f);
     judgeCount[2]++;
     break;
   case JudgeType::BAD:
     combo = 0;
     gauge = std::max(gauge - 4, 0.0f);
-    judgeDisplay = font::renderText(app->renderer, "BAD", 40);
+    judgeDisplay = font::renderText(app().renderer(), "BAD", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xee, 0x82, 0xee);
     judgeCount[3]++;
     break;
   case JudgeType::POOR:
     combo = 0;
     gauge = std::max(gauge - 6, 0.0f);
-    judgeDisplay = font::renderText(app->renderer, "POOR", 40);
+    judgeDisplay = font::renderText(app().renderer(), "POOR", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xdc, 0x14, 0x3c);
     judgeCount[4]++;
     break;
   case JudgeType::GPOOR:
     gauge = std::max(gauge - 2, 0.0f);
-    judgeDisplay = font::renderText(app->renderer, "POOR", 40);
+    judgeDisplay = font::renderText(app().renderer(), "POOR", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xdc, 0x14, 0x3c);
     judgeCount[4]++;
     break;

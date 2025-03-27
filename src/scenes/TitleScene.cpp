@@ -4,30 +4,34 @@
 
 using namespace rl;
 
-void TitleScene::initialise(App *app) {
-  Scene::initialise(app);
+TitleScene::TitleScene(App &app)
+    : Scene(app), m_title(nullptr), m_instruction(nullptr) {}
+
+void TitleScene::init() {
   float w, h;
-  font::loadSize(80);
-  font::loadSize(40);
-  title = font::renderText(app->renderer, "Raven Lune", 80);
-  SDL_GetTextureSize(title, &w, &h);
-  titleRect = {320 - (float)w / h * 40, 160, (float)w / h * 80, 80};
-  instruction = font::renderText(app->renderer, "Press Space to Start", 40);
-  SDL_GetTextureSize(instruction, &w, &h);
-  instructionRect = {320 - w / h * 20, 340, w / h * 40, 40};
-  font::unloadSize(80);
-  font::unloadSize(40);
+  m_title = font::renderText(app().renderer(), "Raven Lune", 80);
+  SDL_GetTextureSize(m_title, &w, &h);
+  m_title_rect = {320 - (float)w / h * 40, 160, (float)w / h * 80, 80};
+  m_instruction =
+      font::renderText(app().renderer(), "Press Space to Start", 40);
+  SDL_GetTextureSize(m_instruction, &w, &h);
+  m_instruction_rect = {320 - w / h * 20, 340, w / h * 40, 40};
+}
+
+TitleScene::~TitleScene() {
+  SDL_DestroyTexture(m_title);
+  SDL_DestroyTexture(m_instruction);
 }
 
 void TitleScene::draw() {
-  SDL_RenderTexture(app->renderer, title, NULL, &titleRect);
-  SDL_RenderTexture(app->renderer, instruction, NULL, &instructionRect);
+  SDL_RenderTexture(app().renderer(), m_title, NULL, &m_title_rect);
+  SDL_RenderTexture(app().renderer(), m_instruction, NULL, &m_instruction_rect);
 }
 
-void TitleScene::onkeydown(SDL_KeyboardEvent key) {
+void TitleScene::onkeydown(const SDL_KeyboardEvent &key) {
   switch (key.key) {
   case SDLK_SPACE:
-    app->changeScene(new ListScene());
+    app().change_scene(new ListScene(app()));
     break;
   case SDLK_ESCAPE: {
     SDL_Event event;
@@ -35,9 +39,4 @@ void TitleScene::onkeydown(SDL_KeyboardEvent key) {
     SDL_PushEvent(&event);
   } break;
   }
-}
-
-void TitleScene::release() {
-  SDL_DestroyTexture(title);
-  SDL_DestroyTexture(instruction);
 }

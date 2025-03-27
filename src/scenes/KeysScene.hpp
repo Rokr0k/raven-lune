@@ -5,6 +5,16 @@
 
 namespace rl {
 class KeysScene : public Scene {
+public:
+  KeysScene(App &app);
+
+  ~KeysScene() override;
+
+  void init() override;
+  void draw() override;
+  void onkeydown(const SDL_KeyboardEvent &key) override;
+  void onkeyup(const SDL_KeyboardEvent &key) override;
+
 private:
   int keyType;
   int mode;
@@ -13,12 +23,5 @@ private:
   SDL_FRect keyRects[27];
   SDL_Color keyColors[27];
   std::vector<std::pair<int, int>> ranges;
-
-public:
-  void initialise(App *app);
-  void draw();
-  void release();
-  void onkeydown(SDL_KeyboardEvent key);
-  void onkeyup(SDL_KeyboardEvent key);
 };
 } // namespace rl

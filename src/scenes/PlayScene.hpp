@@ -6,6 +6,16 @@
 
 namespace rl {
 class PlayScene : public Scene {
+public:
+  PlayScene(App &app, bms::Chart *chart, bool automatic = false);
+
+  ~PlayScene() override;
+
+  void init() override;
+  void draw() override;
+  void onkeydown(const SDL_KeyboardEvent &key) override;
+  void onkeyup(const SDL_KeyboardEvent &key) override;
+
 private:
   class Obj : public bms::Obj {
   public:
@@ -58,14 +68,5 @@ private:
   void keyup(int player, int line);
 
   void judge(JudgeType j);
-
-public:
-  PlayScene(bms::Chart *chart, bool automatic = false)
-      : chart(chart), automatic(automatic) {}
-  void initialise(App *app);
-  void draw();
-  void release();
-  void onkeydown(SDL_KeyboardEvent key);
-  void onkeyup(SDL_KeyboardEvent key);
 };
 } // namespace rl
