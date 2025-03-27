@@ -129,13 +129,15 @@ void PlayScene::init() {
     float w, h;
     m_autoplay_display = m_font.renderText(app().renderer(), "autoplay", 20);
     SDL_GetTextureSize(m_autoplay_display, &w, &h);
-    m_autoplay_display_rect = {77.5f - w / h * 10, 360, w / h * 20, 20};
+    m_autoplay_display_rect = {77.5f - w / h * 10, 310, w / h * 20, 20};
   }
 }
 
 void PlayScene::draw() {
   float m_current_time = ((float)SDL_GetTicks() - (float)m_timer) * 0.001f;
   float current_pos = m_chart.get_pos_from_time(m_current_time);
+
+  constexpr float base_height = 100;
 
   SDL_SetRenderDrawColor(app().renderer(), 0x80, 0x80, 0xff, 0x80);
   if (m_pressed[{1, 6}]) {
@@ -216,6 +218,10 @@ void PlayScene::draw() {
   SDL_RenderLine(app().renderer(), 120, 0, 120, 480);
   SDL_RenderLine(app().renderer(), 135, 0, 135, 480);
   SDL_RenderLine(app().renderer(), 155, 0, 155, 480);
+  {
+    SDL_FRect rect{0, 480 - 5 - base_height, 155, 5};
+    SDL_RenderFillRect(app().renderer(), &rect);
+  }
   if (m_chart.type() == bms::Chart::Type::Dual) {
     SDL_FRect partition = {155, 0, 5, 480};
     SDL_RenderFillRect(app().renderer(), &partition);
@@ -228,17 +234,21 @@ void PlayScene::draw() {
     SDL_RenderLine(app().renderer(), 265, 0, 265, 480);
     SDL_RenderLine(app().renderer(), 285, 0, 285, 480);
     SDL_RenderLine(app().renderer(), 315, 0, 315, 480);
+
+    SDL_FRect rect{160, 480 - 5 - base_height, 315, 5};
+    SDL_RenderFillRect(app().renderer(), &rect);
   }
 
   for (int i = 0; i < 1000; i++) {
     float pos = m_chart.get_pos_from_frac(i);
     float pos_diff = pos - current_pos;
-    SDL_RenderLine(app().renderer(), 0, 480 * (1 - pos_diff * m_speed * 0.25f),
-                   155, 480 * (1 - pos_diff * m_speed * 0.25f));
+    SDL_RenderLine(app().renderer(), 0,
+                   480 * (1 - pos_diff * m_speed * 0.25f) - base_height, 155,
+                   480 * (1 - pos_diff * m_speed * 0.25f) - base_height);
     if (m_chart.type() == bms::Chart::Type::Dual) {
       SDL_RenderLine(app().renderer(), 160,
-                     480 * (1 - pos_diff * m_speed * 0.25f), 315,
-                     480 * (1 - pos_diff * m_speed * 0.25f));
+                     480 * (1 - pos_diff * m_speed * 0.25f) - base_height, 315,
+                     480 * (1 - pos_diff * m_speed * 0.25f) - base_height);
     }
   }
 
@@ -253,7 +263,7 @@ void PlayScene::draw() {
       float pos_diff = obj.pos() - current_pos;
       SDL_Rect src_rect;
       SDL_FRect dst_rect;
-      dst_rect.y = 480 * (1 - pos_diff * m_speed * 0.25f) - 5;
+      dst_rect.y = 480 * (1 - pos_diff * m_speed * 0.25f) - 5 - base_height;
       dst_rect.h = 5;
       switch (obj.note().player) {
       case 1:
@@ -353,7 +363,8 @@ void PlayScene::draw() {
                      a.note().player == note.note().player &&
                      a.note().line == note.note().line && a.pos() < note.pos();
             });
-        dst_rect.h = (obj.pos() - unt.pos()) * m_speed * 0.25f * 480;
+        dst_rect.h =
+            (obj.pos() - unt.pos()) * m_speed * 0.25f * 480 - base_height;
         dst_rect.x += 5;
         dst_rect.w -= 10;
       }
@@ -361,7 +372,7 @@ void PlayScene::draw() {
     } else if (obj.type() == bms::Obj::Type::BOMB) {
       float pos_diff = obj.pos() - current_pos;
       SDL_FRect dst_rect;
-      dst_rect.y = 480 * (1 - pos_diff * m_speed * 0.25f) - 5;
+      dst_rect.y = 480 * (1 - pos_diff * m_speed * 0.25f) - 5 - base_height;
       dst_rect.h = 5;
       SDL_SetRenderDrawColor(app().renderer(), 0xff, 0x80, 0x80, 0xff);
       switch (obj.note().player) {
@@ -586,19 +597,16 @@ void PlayScene::draw() {
   if (m_bgas[0] >= 0) {
     SDL_SetRenderDrawColor(app().renderer(), 0x00, 0x00, 0x00, 0xFF);
     SDL_RenderFillRect(app().renderer(), &m_bga_rect);
-    SDL_Texture *bmp =
-        m_bga.get(m_bgas[0], m_current_time - m_bga_started_time[0]);
+    SDL_Texture *bmp = m_bga.get(m_bgas[0], m_current_time);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
   if (m_bgas[1] >= 0) {
-    SDL_Texture *bmp =
-        m_bga.get(m_bgas[1], m_current_time - m_bga_started_time[1]);
+    SDL_Texture *bmp = m_bga.get(m_bgas[1], m_current_time);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
   if (m_bgas[2] >= 0 && m_current_time < m_judge_time &&
       (m_judge_type == JudgeType::POOR || m_judge_type == JudgeType::GPOOR)) {
-    SDL_Texture *bmp =
-        m_bga.get(m_bgas[2], m_current_time - m_bga_started_time[2]);
+    SDL_Texture *bmp = m_bga.get(m_bgas[2], m_current_time);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
 
@@ -1009,9 +1017,9 @@ void PlayScene::judge(JudgeType j) {
   m_max_combo = std::max(m_max_combo, m_combo);
   float w, h;
   SDL_GetTextureSize(m_judge_display, &w, &h);
-  m_judge_display_rect[0] = {77.5f - w / h * 20, 335, w / h * 40, 40};
+  m_judge_display_rect[0] = {77.5f - w / h * 20, 285, w / h * 40, 40};
   if (m_chart.type() == bms::Chart::Type::Dual) {
-    m_judge_display_rect[1] = {237.5f - (float)w / h * 20, 335,
+    m_judge_display_rect[1] = {237.5f - (float)w / h * 20, 285,
                                (float)w / h * 40, 40};
   }
 

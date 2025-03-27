@@ -1,12 +1,12 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include <condition_variable>
 #include <string>
+#include <thread>
 
 extern "C" {
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libavutil/avutil.h>
+#include <libavutil/frame.h>
 }
 
 namespace rl {
@@ -22,10 +22,15 @@ public:
   SDL_Texture *get(float time);
 
 private:
+  std::thread m_decode_thread;
+  std::mutex m_decode_mutex;
+  std::condition_variable m_decode_cond;
+
+  bool m_abort;
+
+  float m_timestamp;
+  AVFrame m_frame;
+
   SDL_Texture *m_texture;
-  AVFormatContext *m_format_ctx;
-  int m_stream_index;
-  AVCodecContext *m_codec_ctx;
-  float m_last_decoded_frame_time;
 };
 } // namespace rl
