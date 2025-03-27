@@ -1,6 +1,5 @@
 #include "PlayScene.hpp"
 #include "../core/bga.hpp"
-#include "../core/font.hpp"
 #include "../core/keys.hpp"
 #include "ListScene.hpp"
 #include "ResultScene.hpp"
@@ -28,12 +27,12 @@ PlayScene::~PlayScene() {
   if (autoplayDisplay) {
     SDL_DestroyTexture(autoplayDisplay);
   }
-  font::unloadSize(20);
-  font::unloadSize(40);
   bga::release();
 }
 
 void PlayScene::init() {
+  font.load("res/fonts/NotoSansCJK-Regular.ttc");
+
   for (int i = 0; i < 1296; i++) {
     if (!chart.wavs()[i].empty()) {
       audio.load_audio(i, chart.wavs()[i]);
@@ -51,15 +50,12 @@ void PlayScene::init() {
 
   timer = SDL_GetTicks() + 5000;
 
-  font::loadSize(20);
-  font::loadSize(40);
-
   speed = 4;
-  speedDisplay = font::renderText(app().renderer(),
-                                  std::to_string(speed / 4) + "." +
-                                      std::to_string(speed * 10 / 4 % 10) +
-                                      std::to_string(speed * 100 / 4 % 10),
-                                  20);
+  speedDisplay = font.renderText(app().renderer(),
+                                 std::to_string(speed / 4) + "." +
+                                     std::to_string(speed * 10 / 4 % 10) +
+                                     std::to_string(speed * 100 / 4 % 10),
+                                 20);
   if (chart.type() == bms::Chart::Type::Single) {
     float w, h;
     SDL_GetTextureSize(speedDisplay, &w, &h);
@@ -89,7 +85,7 @@ void PlayScene::init() {
                  (chart.type() == bms::Chart::Type::Single ? 155 : 315),
              (480 - 256) * 0.5f, 256, 256};
 
-  bpmDisplay = font::renderText(
+  bpmDisplay = font.renderText(
       app().renderer(),
       std::to_string((int)chart.sectors()[sectorIdx].bpm()).substr(0, 3), 20);
   if (chart.type() == bms::Chart::Type::Single) {
@@ -126,7 +122,7 @@ void PlayScene::init() {
   autoplayDisplay = NULL;
   if (automatic) {
     float w, h;
-    autoplayDisplay = font::renderText(app().renderer(), "autoplay", 20);
+    autoplayDisplay = font.renderText(app().renderer(), "autoplay", 20);
     SDL_GetTextureSize(autoplayDisplay, &w, &h);
     autoplayDisplayRect = {77.5f - w / h * 10, 360, w / h * 20, 20};
   }
@@ -538,18 +534,18 @@ void PlayScene::draw() {
   if (sectorIdx != prevSectorIdx) {
     SDL_DestroyTexture(bpmDisplay);
     if (chart.sectors()[sectorIdx].bpm() > 0) {
-      bpmDisplay = font::renderText(
+      bpmDisplay = font.renderText(
           app().renderer(),
           std::to_string((int)chart.sectors()[sectorIdx].bpm()).substr(0, 3),
           20);
     } else if (sectorIdx > 0) {
-      bpmDisplay = font::renderText(
+      bpmDisplay = font.renderText(
           app().renderer(),
           std::to_string((int)chart.sectors()[sectorIdx - 1].bpm())
               .substr(0, 3),
           20);
     } else {
-      bpmDisplay = font::renderText(app().renderer(), "0", 20);
+      bpmDisplay = font.renderText(app().renderer(), "0", 20);
     }
     if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
@@ -702,11 +698,11 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
   case SDLK_UP:
     speed = std::min(speed + 1, 40);
     SDL_DestroyTexture(speedDisplay);
-    speedDisplay = font::renderText(app().renderer(),
-                                    std::to_string(speed / 4) + "." +
-                                        std::to_string(speed * 10 / 4 % 10) +
-                                        std::to_string(speed * 100 / 4 % 10),
-                                    20);
+    speedDisplay = font.renderText(app().renderer(),
+                                   std::to_string(speed / 4) + "." +
+                                       std::to_string(speed * 10 / 4 % 10) +
+                                       std::to_string(speed * 100 / 4 % 10),
+                                   20);
     if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
@@ -720,11 +716,11 @@ void PlayScene::onkeydown(const SDL_KeyboardEvent &key) {
   case SDLK_DOWN:
     speed = std::max(speed - 1, 1);
     SDL_DestroyTexture(speedDisplay);
-    speedDisplay = font::renderText(app().renderer(),
-                                    std::to_string(speed / 4) + "." +
-                                        std::to_string(speed * 10 / 4 % 10) +
-                                        std::to_string(speed * 100 / 4 % 10),
-                                    20);
+    speedDisplay = font.renderText(app().renderer(),
+                                   std::to_string(speed / 4) + "." +
+                                       std::to_string(speed * 10 / 4 % 10) +
+                                       std::to_string(speed * 100 / 4 % 10),
+                                   20);
     if (chart.type() == bms::Chart::Type::Single) {
       float w, h;
       SDL_GetTextureSize(speedDisplay, &w, &h);
@@ -950,16 +946,16 @@ void PlayScene::judge(JudgeType j) {
   case JudgeType::JUST:
     combo++;
     gauge = std::min(gauge + chart.total() / noteCnt, 100.0f);
-    judgeDisplay = font::renderText(app().renderer(),
-                                    "GREAT " + std::to_string(combo), 40);
+    judgeDisplay =
+        font.renderText(app().renderer(), "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xcc, 0xcc, 0xcc);
     judgeCount[0]++;
     break;
   case JudgeType::GREAT:
     combo++;
     gauge = std::min(gauge + chart.total() / noteCnt, 100.0f);
-    judgeDisplay = font::renderText(app().renderer(),
-                                    "GREAT " + std::to_string(combo), 40);
+    judgeDisplay =
+        font.renderText(app().renderer(), "GREAT " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xff, 0xd7, 0x00);
     judgeCount[1]++;
     break;
@@ -967,27 +963,27 @@ void PlayScene::judge(JudgeType j) {
     combo++;
     gauge = std::min(gauge + chart.total() / noteCnt * 0.5f, 100.0f);
     judgeDisplay =
-        font::renderText(app().renderer(), "GOOD " + std::to_string(combo), 40);
+        font.renderText(app().renderer(), "GOOD " + std::to_string(combo), 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xad, 0xff, 0x2f);
     judgeCount[2]++;
     break;
   case JudgeType::BAD:
     combo = 0;
     gauge = std::max(gauge - 4, 0.0f);
-    judgeDisplay = font::renderText(app().renderer(), "BAD", 40);
+    judgeDisplay = font.renderText(app().renderer(), "BAD", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xee, 0x82, 0xee);
     judgeCount[3]++;
     break;
   case JudgeType::POOR:
     combo = 0;
     gauge = std::max(gauge - 6, 0.0f);
-    judgeDisplay = font::renderText(app().renderer(), "POOR", 40);
+    judgeDisplay = font.renderText(app().renderer(), "POOR", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xdc, 0x14, 0x3c);
     judgeCount[4]++;
     break;
   case JudgeType::GPOOR:
     gauge = std::max(gauge - 2, 0.0f);
-    judgeDisplay = font::renderText(app().renderer(), "POOR", 40);
+    judgeDisplay = font.renderText(app().renderer(), "POOR", 40);
     SDL_SetTextureColorMod(judgeDisplay, 0xdc, 0x14, 0x3c);
     judgeCount[4]++;
     break;

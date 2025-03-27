@@ -2,6 +2,7 @@
 
 #include "../core/Scene.hpp"
 #include "../core/audio.hpp"
+#include "../core/font.hpp"
 #include <bmsparser.hpp>
 #include <map>
 
@@ -25,6 +26,7 @@ private:
   };
 
   Audio audio;
+  Font font;
 
   bms::Chart chart;
 

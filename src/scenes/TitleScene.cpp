@@ -8,12 +8,14 @@ TitleScene::TitleScene(App &app)
     : Scene(app), m_title(nullptr), m_instruction(nullptr) {}
 
 void TitleScene::init() {
+  Font font;
+  font.load("res/fonts/NotoSansCJK-Regular.ttc");
+
   float w, h;
-  m_title = font::renderText(app().renderer(), "Raven Lune", 80);
+  m_title = font.renderText(app().renderer(), "Raven Lune", 80);
   SDL_GetTextureSize(m_title, &w, &h);
   m_title_rect = {320 - (float)w / h * 40, 160, (float)w / h * 80, 80};
-  m_instruction =
-      font::renderText(app().renderer(), "Press Space to Start", 40);
+  m_instruction = font.renderText(app().renderer(), "Press Space to Start", 40);
   SDL_GetTextureSize(m_instruction, &w, &h);
   m_instruction_rect = {320 - w / h * 20, 340, w / h * 40, 40};
 }

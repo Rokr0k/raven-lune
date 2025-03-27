@@ -24,11 +24,14 @@ ListScene::~ListScene() {
 void ListScene::init() {
   file.load();
 
+  Font font;
+  font.load("res/fonts/NotoSansCJK-Regular.ttc");
+
   float w, h;
-  loading = font::renderText(app().renderer(), "Loading...", 40);
+  loading = font.renderText(app().renderer(), "Loading...", 40);
   SDL_GetTextureSize(loading, &w, &h);
   loadingRect = {0, 0, w / h * 40, 40};
-  noCharts = font::renderText(app().renderer(), "No charts available.", 40);
+  noCharts = font.renderText(app().renderer(), "No charts available.", 40);
   SDL_GetTextureSize(noCharts, &w, &h);
   noChartsRect = {0, 0, w / h * 40, 40};
 }
@@ -161,38 +164,38 @@ ListScene::info_t::~info_t() {
 }
 
 void ListScene::onload() {
+  Font font;
+  font.load("res/fonts/NotoSansCJK-Regular.ttc");
+
   index = gindex;
-  font::loadSize(60);
-  font::loadSize(40);
-  font::loadSize(20);
   for (const bms::Chart &chart : file.charts()) {
     info_t info = {};
     float w, h;
-    info.genre = font::renderText(app().renderer(),
-                                  bms::sjis_to_utf8(chart.genre()), 40);
+    info.genre =
+        font.renderText(app().renderer(), bms::sjis_to_utf8(chart.genre()), 40);
     SDL_GetTextureSize(info.genre, &w, &h);
     info.genreRect = {20, 20, std::min(w / h * 40, 600.0f), 40};
-    info.title = font::renderText(app().renderer(),
-                                  bms::sjis_to_utf8(chart.title()), 60);
+    info.title =
+        font.renderText(app().renderer(), bms::sjis_to_utf8(chart.title()), 60);
     SDL_GetTextureSize(info.title, &w, &h);
     info.titleRect = {20, 60, std::min(w / h * 60, 600.0f), 60};
-    info.subtitle = font::renderText(app().renderer(),
-                                     bms::sjis_to_utf8(chart.subtitle()), 40);
+    info.subtitle = font.renderText(app().renderer(),
+                                    bms::sjis_to_utf8(chart.subtitle()), 40);
     SDL_GetTextureSize(info.subtitle, &w, &h);
     info.subtitleRect = {20, 120, std::min(w / h * 40, 600.0f), 40};
-    info.artist = font::renderText(app().renderer(),
-                                   bms::sjis_to_utf8(chart.artist()), 40);
+    info.artist = font.renderText(app().renderer(),
+                                  bms::sjis_to_utf8(chart.artist()), 40);
     SDL_GetTextureSize(info.artist, &w, &h);
     info.artistRect = {20, 160, std::min(w / h * 40, 600.0f), 40};
-    info.level = font::renderText(app().renderer(),
-                                  std::to_string(chart.playLevel()), 60);
+    info.level = font.renderText(app().renderer(),
+                                 std::to_string(chart.playLevel()), 60);
     SDL_GetTextureSize(info.level, &w, &h);
     info.levelRect = {20, 200, std::min(w / h * 60, 600.0f), 60};
     info.banner = image::load_image(app().renderer(), chart.banner());
     info.bannerRect = {0, 480 - 1024.0f / 6, 640, 1024.0f / 6};
     info.stagefile = image::load_image(app().renderer(), chart.stagefile());
     info.stagefileRect = {0, 0, 640, 480};
-    info.filename = font::renderText(app().renderer(), chart.filename(), 20);
+    info.filename = font.renderText(app().renderer(), chart.filename(), 20);
     SDL_GetTextureSize(info.filename, &w, &h);
     info.filenameRect = {0, 460 - 1024.0f / 6, std::min(w / h * 20, 640.0f),
                          20};
@@ -218,7 +221,4 @@ void ListScene::onload() {
     }
     infos.push_back(std::move(info));
   }
-  font::unloadSize(60);
-  font::unloadSize(40);
-  font::unloadSize(20);
 }

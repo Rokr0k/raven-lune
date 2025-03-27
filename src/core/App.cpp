@@ -1,5 +1,4 @@
 #include "App.hpp"
-#include "font.hpp"
 #include "keys.hpp"
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_mixer/SDL_mixer.h>
@@ -9,7 +8,7 @@ using namespace rl;
 App::App() : m_window(nullptr), m_renderer(nullptr), m_scene(nullptr) {
   SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
   Mix_Init(MIX_INIT_OGG | MIX_INIT_OPUS | MIX_INIT_FLAC | MIX_INIT_MP3);
-  font::initialise("res/fonts/NotoSansCJK-Regular.ttc");
+
   keys::load();
   SDL_CreateWindowAndRenderer("Raven Lune", 640, 480, SDL_WINDOW_RESIZABLE,
                               &m_window, &m_renderer);
@@ -23,8 +22,6 @@ App::App() : m_window(nullptr), m_renderer(nullptr), m_scene(nullptr) {
 
 App::~App() {
   delete m_scene;
-
-  font::release();
 
   SDL_DestroyRenderer(m_renderer);
   SDL_DestroyWindow(m_window);
