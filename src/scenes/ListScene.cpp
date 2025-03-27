@@ -22,7 +22,7 @@ ListScene::~ListScene() {
 }
 
 void ListScene::init() {
-  m_file.load();
+  m_file.load(SDL_GetBasePath());
 
   Font font;
   font.load("res/fonts/NotoSansCJK-Regular.ttc");
@@ -95,7 +95,7 @@ void ListScene::onkeydown(const SDL_KeyboardEvent &key) {
   case SDLK_R:
     if (m_loaded && !m_selected) {
       m_loaded = false;
-      m_file.load();
+      m_file.load(SDL_GetBasePath());
       m_index = 0;
     }
     break;

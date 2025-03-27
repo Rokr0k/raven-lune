@@ -19,7 +19,7 @@ public:
   std::span<const bms::Chart> charts() const { return m_charts; }
   bool is_loading() const;
 
-  void load();
+  void load(std::string_view basepath);
 
   static std::vector<std::string> get_alt_files(std::string_view filename);
 

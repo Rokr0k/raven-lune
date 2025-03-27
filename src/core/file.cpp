@@ -15,11 +15,11 @@ bool FileSystem::is_loading() const {
          std::future_status::ready;
 }
 
-void FileSystem::load() {
+void FileSystem::load(std::string_view basepath) {
   m_charts.clear();
 
-  m_loading = std::async(std::launch::async, [this]() {
-    std::ifstream list("res/data/list.txt");
+  m_loading = std::async(std::launch::async, [this, basepath]() {
+    std::ifstream list(std::filesystem::path(basepath) / "res/data/list.txt");
     std::string dir;
     std::vector<std::future<void>> tasks;
     std::mutex mutex;
