@@ -4,65 +4,64 @@
 using namespace rl;
 
 Video::Video(SDL_Renderer *renderer, const std::string &file)
-    : texture(nullptr), formatCtx(nullptr), streamIndex(-1), codecCtx(nullptr),
-      lastDecodedFrameTime(-1) {
+    : m_texture(nullptr), m_format_ctx(nullptr), m_stream_index(-1),
+      m_codec_ctx(nullptr), m_last_decoded_frame_time(-1) {
   for (const std::string &i : FileSystem::get_alt_files(file)) {
-    if (avformat_open_input(&formatCtx, i.c_str(), nullptr, nullptr) == 0) {
+    if (avformat_open_input(&m_format_ctx, i.c_str(), nullptr, nullptr) == 0) {
       break;
     }
   }
-  if (!formatCtx) {
+  if (!m_format_ctx) {
     return;
   }
 
-  avformat_find_stream_info(formatCtx, nullptr);
+  avformat_find_stream_info(m_format_ctx, nullptr);
 
   const AVCodec *codec = nullptr;
-  streamIndex =
-      av_find_best_stream(formatCtx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
-  codecCtx = avcodec_alloc_context3(codec);
-  avcodec_parameters_to_context(codecCtx,
-                                formatCtx->streams[streamIndex]->codecpar);
-  avcodec_open2(codecCtx, codec, nullptr);
+  m_stream_index =
+      av_find_best_stream(m_format_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+  m_codec_ctx = avcodec_alloc_context3(codec);
+  avcodec_parameters_to_context(
+      m_codec_ctx, m_format_ctx->streams[m_stream_index]->codecpar);
+  avcodec_open2(m_codec_ctx, codec, nullptr);
 
-  texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_IYUV,
-                              SDL_TEXTUREACCESS_STREAMING, codecCtx->width,
-                              codecCtx->height);
+  m_texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_IYUV,
+                                SDL_TEXTUREACCESS_STREAMING, m_codec_ctx->width,
+                                m_codec_ctx->height);
+}
+
+Video::~Video() {
+  SDL_DestroyTexture(m_texture);
+
+  avcodec_free_context(&m_codec_ctx);
+  avformat_close_input(&m_format_ctx);
 }
 
 SDL_Texture *Video::get(float time) {
   AVPacket packet = {};
   AVFrame frame = {};
 
-  while (lastDecodedFrameTime < time &&
-         av_read_frame(formatCtx, &packet) == 0) {
-    if (packet.stream_index == streamIndex) {
-      avcodec_send_packet(codecCtx, &packet);
+  while (m_last_decoded_frame_time < time &&
+         av_read_frame(m_format_ctx, &packet) == 0) {
+    if (packet.stream_index == m_stream_index) {
+      avcodec_send_packet(m_codec_ctx, &packet);
 
-      while (lastDecodedFrameTime < time &&
-             avcodec_receive_frame(codecCtx, &frame) == 0) {
-        lastDecodedFrameTime =
+      while (m_last_decoded_frame_time < time &&
+             avcodec_receive_frame(m_codec_ctx, &frame) == 0) {
+        m_last_decoded_frame_time =
             frame.best_effort_timestamp *
-            av_q2d(formatCtx->streams[streamIndex]->time_base);
+            av_q2d(m_format_ctx->streams[m_stream_index]->time_base);
 
-        SDL_UpdateYUVTexture(texture, nullptr, frame.data[0], frame.linesize[0],
-                             frame.data[1], frame.linesize[1], frame.data[2],
-                             frame.linesize[2]);
+        SDL_UpdateYUVTexture(
+            m_texture, nullptr, frame.data[0], frame.linesize[0], frame.data[1],
+            frame.linesize[1], frame.data[2], frame.linesize[2]);
       }
     }
 
     av_packet_unref(&packet);
   }
 
-  av_packet_unref(&packet);
   av_frame_unref(&frame);
 
-  return texture;
-}
-
-Video::~Video() {
-  SDL_DestroyTexture(texture);
-
-  avcodec_free_context(&codecCtx);
-  avformat_close_input(&formatCtx);
+  return m_texture;
 }

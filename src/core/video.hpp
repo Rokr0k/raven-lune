@@ -11,16 +11,21 @@ extern "C" {
 
 namespace rl {
 class Video {
-private:
-  SDL_Texture *texture;
-  AVFormatContext *formatCtx;
-  int streamIndex;
-  AVCodecContext *codecCtx;
-  float lastDecodedFrameTime;
-
 public:
   Video(SDL_Renderer *renderer, const std::string &file);
-  SDL_Texture *get(float time);
+
+  Video(const Video &) = delete;
+  Video &operator=(const Video &) = delete;
+
   ~Video();
+
+  SDL_Texture *get(float time);
+
+private:
+  SDL_Texture *m_texture;
+  AVFormatContext *m_format_ctx;
+  int m_stream_index;
+  AVCodecContext *m_codec_ctx;
+  float m_last_decoded_frame_time;
 };
 } // namespace rl

@@ -28,11 +28,11 @@ private:
     BMP(SDL_Texture *image) : m_type(Type::IMAGE), m_image(image) {}
     BMP(Video *video) : m_type(Type::VIDEO), m_video(video) {}
 
-    BMP(BMP &&rhs) noexcept : m_type(rhs.m_type) {
-      std::swap(m_image, rhs.m_image);
+    BMP(BMP &&rhs) noexcept : m_type(rhs.m_type), m_image(rhs.m_image) {
+        rhs.m_image=nullptr;
     }
     BMP &operator=(BMP &&rhs) noexcept {
-      m_type = rhs.m_type;
+      std::swap(m_type, rhs.m_type);
       std::swap(m_image, rhs.m_image);
 
       return *this;
