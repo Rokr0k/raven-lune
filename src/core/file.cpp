@@ -16,6 +16,8 @@ bool FileSystem::is_loading() const {
 }
 
 void FileSystem::load() {
+  m_charts.clear();
+
   m_loading = std::async(std::launch::async, [this]() {
     std::ifstream list("res/data/list.txt");
     std::string dir;

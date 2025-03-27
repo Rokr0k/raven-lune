@@ -235,7 +235,7 @@ void PlayScene::draw() {
     SDL_RenderLine(app().renderer(), 285, 0, 285, 480);
     SDL_RenderLine(app().renderer(), 315, 0, 315, 480);
 
-    SDL_FRect rect{160, 480 - 5 - base_height, 315, 5};
+    SDL_FRect rect{160, 480 - 5 - base_height, 155, 5};
     SDL_RenderFillRect(app().renderer(), &rect);
   }
 
@@ -356,15 +356,14 @@ void PlayScene::draw() {
         break;
       }
       if (obj.note().end) {
-        const bms::Obj &note = obj;
         const bms::Obj &unt = *std::find_if(
-            m_objs.crbegin(), m_objs.crend(), [&note](const bms::Obj &a) {
+            m_objs.crbegin(), m_objs.crend(), [&obj](const bms::Obj &a) {
               return a.type() == bms::Obj::Type::NOTE &&
-                     a.note().player == note.note().player &&
-                     a.note().line == note.note().line && a.pos() < note.pos();
+                     a.note().player == obj.note().player &&
+                     a.note().line == obj.note().line && a.pos() < obj.pos();
             });
-        dst_rect.h =
-            (obj.pos() - unt.pos()) * m_speed * 0.25f * 480 - base_height;
+        dst_rect.h = (obj.pos() - std::max(unt.pos(), current_pos)) * m_speed *
+                     0.25f * 480;
         dst_rect.x += 5;
         dst_rect.w -= 10;
       }
@@ -597,16 +596,19 @@ void PlayScene::draw() {
   if (m_bgas[0] >= 0) {
     SDL_SetRenderDrawColor(app().renderer(), 0x00, 0x00, 0x00, 0xFF);
     SDL_RenderFillRect(app().renderer(), &m_bga_rect);
-    SDL_Texture *bmp = m_bga.get(m_bgas[0], m_current_time);
+    SDL_Texture *bmp =
+        m_bga.get(m_bgas[0], m_current_time - m_bga_started_time[0]);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
   if (m_bgas[1] >= 0) {
-    SDL_Texture *bmp = m_bga.get(m_bgas[1], m_current_time);
+    SDL_Texture *bmp =
+        m_bga.get(m_bgas[1], m_current_time - m_bga_started_time[1]);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
   if (m_bgas[2] >= 0 && m_current_time < m_judge_time &&
       (m_judge_type == JudgeType::POOR || m_judge_type == JudgeType::GPOOR)) {
-    SDL_Texture *bmp = m_bga.get(m_bgas[2], m_current_time);
+    SDL_Texture *bmp =
+        m_bga.get(m_bgas[2], m_current_time - m_bga_started_time[2]);
     SDL_RenderTexture(app().renderer(), bmp, nullptr, &m_bga_rect);
   }
 

@@ -2,6 +2,7 @@
 #include <bmsparser.hpp>
 #include <fstream>
 #include <map>
+#include <random>
 #include <sstream>
 #include <stack>
 
@@ -129,11 +130,11 @@ void Chart::parse_bms(const std::string &file) {
     float value;
   };
   std::vector<speedcore_t> speedcore;
+
+  std::random_device rd;
   int random;
   std::stack<bool> skip;
   skip.push(false);
-
-  srand((unsigned int)time(nullptr));
 
   std::ifstream input(file);
   std::string line;
@@ -154,7 +155,7 @@ void Chart::parse_bms(const std::string &file) {
       std::transform(header.begin(), header.end(), header.begin(), ::toupper);
 
       if (header == "RANDOM") {
-        random = rand() % std::stoi(data) + 1;
+        random = std::uniform_int_distribution(1, std::stoi(data))(rd);
       } else if (header == "IF") {
         skip.push(random != std::stoi(data));
       } else if (header == "ELSE") {
